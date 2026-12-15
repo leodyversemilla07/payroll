@@ -3,6 +3,7 @@
 import {
   ALL_ROLES,
   EMPLOYEE_RECORD_ROLES,
+  HR_ROLES,
   PAYROLL_ROLES,
   roleIsIn,
   STAFF_ROLES,
@@ -12,6 +13,7 @@ import {
   Bell,
   CalendarCheck,
   CalendarDays,
+  CalendarRange,
   ClipboardList,
   Clock,
   FileCheck,
@@ -68,6 +70,14 @@ export const workspaceSections = [
     icon: Landmark,
     description:
       "Manage statutory government loans (SSS, Pag-IBIG) and company advances with automated payroll amortization.",
+  },
+  {
+    id: "work-schedules",
+    href: "/work-schedules",
+    label: "Work schedules",
+    icon: CalendarRange,
+    description:
+      "Define working days, shift hours and the annual divisor used to convert monthly pay into daily and hourly rates. Assign a schedule to each employee.",
   },
   {
     id: "process-payroll",
@@ -148,6 +158,12 @@ export const navigationGroups = [
   },
 ];
 
+// Offered only to roles the API authorizes for work-schedule management.
+const administrationGroup = {
+  label: "Administration",
+  items: [sectionMap["work-schedules"]],
+};
+
 // Role sets come from @workspace/db/src/role-matrix.ts — the same constants
 // the API enforces with, so the portal cannot drift from server enforcement.
 // These choose who sees a section in the portal at all; every read and
@@ -163,6 +179,10 @@ export const SECTION_PERMISSIONS: Record<WorkspaceSection, readonly string[]> =
     leaves: STAFF_ROLES,
     holidays: ALL_ROLES,
     loans: EMPLOYEE_RECORD_ROLES,
+    // Work schedules are managed by HR only: the API gates the schedule
+    // listing and every mutation behind HR_ROLES, so the portal must not
+    // advertise the section to roles the server would refuse.
+    "work-schedules": HR_ROLES,
     "process-payroll": PAYROLL_ROLES,
     "payroll-runs": PAYROLL_ROLES,
     "year-end-tax": PAYROLL_ROLES,
@@ -211,8 +231,12 @@ export function getNavigationGroupsForRole(role?: string) {
     ];
   }
 
-  // Staff roles: SUPER_ADMIN, HR_ADMIN, PAYROLL_SPECIALIST
-  return navigationGroups;
+  // Staff roles: SUPER_ADMIN, HR_ADMIN, PAYROLL_SPECIALIST.
+  // Work schedules are HR-only, so the link is only offered to roles the
+  // API would actually authorize.
+  return roleIsIn(role, HR_ROLES)
+    ? [...navigationGroups, administrationGroup]
+    : navigationGroups;
 }
 
 export function useWorkspaceSection() {
