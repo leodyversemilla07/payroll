@@ -76,6 +76,7 @@ model Organization {
   complianceDocuments        ComplianceDocument[]
   holidayCalendars          HolidayCalendar[]
   leavePolicies             LeavePolicy[]
+  workSchedules             WorkSchedule[]
   notifications             Notification[]
   createdAt                 DateTime                       @default(now())
   updatedAt                 DateTime                       @updatedAt
@@ -161,6 +162,8 @@ model Employee {
 
   // Relationships
   compensation              Compensation?
+  workScheduleId            String?
+  workSchedule              WorkSchedule?       @relation(fields: [workScheduleId], references: [id], onDelete: SetNull)
   allowances                EmployeeAllowance[]
   attendances               DailyTimeRecord[]
   leaveBalances             LeaveBalance[]
@@ -184,6 +187,30 @@ model Employee {
   @@unique([organizationId, employeeNumber])
   @@unique([organizationId, email])
   @@index([organizationId])
+  @@index([workScheduleId])
+}
+
+// An explicit schedule replaces the legacy Mon–Fri assumption for attendance
+// coverage. Existing employees keep the legacy behavior while this nullable
+// relation is being rolled out. `workingWeekdays` uses ISO weekday numbers
+// (1=Monday … 7=Sunday), and divisor is the approved annual divisor used for
+// monthly-to-daily conversion.
+model WorkSchedule {
+  id              String       @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name            String
+  workingWeekdays Int[]        @default([1, 2, 3, 4, 5])
+  dailyMinutes    Int          @default(480)
+  breakMinutes    Int          @default(60)
+  divisor         Int          @default(261)
+  isDefault       Boolean      @default(false)
+  employees       Employee[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isDefault])
 }
 
 model User {

@@ -12,6 +12,10 @@
     "./role-matrix": {
       "types": "./src/role-matrix.ts",
       "default": "./dist/role-matrix.js"
+    },
+    "./work-schedule-defaults": {
+      "types": "./src/work-schedule-defaults.ts",
+      "default": "./dist/work-schedule-defaults.js"
     }
   },
   "prisma": {
@@ -26,6 +30,7 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:setup:browser": "tsx prisma/setup-browser-stage.ts",
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit"
   },

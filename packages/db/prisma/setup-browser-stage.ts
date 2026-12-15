@@ -10,10 +10,11 @@
  *
  * Usage (PowerShell):
  *   $env:DATABASE_URL='postgresql://postgres:password@127.0.0.1:5432/payroll_browser?schema=public'
- *   pnpm --filter @workspace/db exec node prisma/setup-browser-stage.mjs
+ *   pnpm --filter @workspace/db exec tsx prisma/setup-browser-stage.ts
  */
 import { randomBytes, scrypt } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Role } from "@prisma/client";
+import { ensureDefaultWorkSchedule } from "../src/work-schedule-defaults";
 
 const ORG_ID = "1efaa8f7-3e76-4ff1-98f6-533b88786dbf";
 const ORG_NAME = "Payroll Browser Sandbox — Synthetic Records Only";
@@ -22,16 +23,22 @@ const EMPLOYEE_PREFIX = "SANDBOX-LARGE-";
 
 const prisma = new PrismaClient();
 
-function deriveKey(password, salt) {
+function deriveKey(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    scrypt(password, salt, 64, { N: 16384, r: 8, p: 1 }, (error, key) => {
-      if (error) reject(error);
-      else resolve(key);
-    });
+    scrypt(
+      password,
+      salt,
+      64,
+      { N: 16384, r: 8, p: 1 },
+      (error, key: Buffer) => {
+        if (error) reject(error);
+        else resolve(key);
+      },
+    );
   });
 }
 
-async function hashPassword(password) {
+async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const key = await deriveKey(password, salt);
   return [
@@ -70,8 +77,19 @@ async function main() {
   });
   console.log(`Staged organization ${ORG_ID}`);
 
+  // The sandbox organization gets the same default work schedule every
+  // other organization gets, so the portal's schedule screens show a
+  // realistic starting point.
+  const defaultSchedule = await ensureDefaultWorkSchedule(prisma, ORG_ID);
+  console.log(`Staged default work schedule ${defaultSchedule?.id ?? "none"}`);
+
   const passwordHash = await hashPassword(PASSWORD);
-  const accounts = [
+  const accounts: Array<{
+    email: string;
+    name: string;
+    role: Role;
+    fixtureNumber: string | null;
+  }> = [
     // Bootstrap system account: intentionally never linked.
     {
       email: "admin@sandbox.test",

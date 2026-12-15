@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { ensureDefaultWorkSchedule } from "../src/work-schedule-defaults";
 
 const prisma = new PrismaClient();
 
@@ -36,6 +37,14 @@ async function main() {
   });
 
   console.log(`✅ Created Organization: ${org.name} (${org.id})`);
+
+  // 2b. Create the organization's default work schedule. Employees inherit
+  // the standard Monday–Friday model until an HR admin assigns them a
+  // six-day or continuous-operations schedule.
+  const defaultSchedule = await ensureDefaultWorkSchedule(prisma, org.id);
+  console.log(
+    `✅ Created default work schedule: ${defaultSchedule?.id ?? "none"}`,
+  );
 
   // 3. Create Branches
   const makatiBranch = await prisma.branch.create({
