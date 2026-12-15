@@ -884,6 +884,7 @@ export class PayrollService {
         allowances: {
           where: { isActive: true },
         },
+        workSchedule: true,
         loans: {
           where: { isActive: true },
         },
@@ -970,6 +971,14 @@ export class PayrollService {
             attendanceStart,
             params.cutoffEndDate,
             transaction,
+            employee.workSchedule
+              ? {
+                  workingWeekdays: employee.workSchedule.workingWeekdays,
+                  dailyMinutes: employee.workSchedule.dailyMinutes,
+                  breakMinutes: employee.workSchedule.breakMinutes,
+                  divisor: employee.workSchedule.divisor,
+                }
+              : undefined,
           );
       } catch (error) {
         if (error instanceof UnprocessableEntityException) {
@@ -1042,7 +1051,8 @@ export class PayrollService {
           monthlyBasicRateCents: compensation.basicRateMonthlyCents,
           dailyRateCents: compensation.basicRateDailyCents,
           hourlyRateCents: compensation.basicRateHourlyCents,
-          divisor: WorkDayDivisor.FIVE_DAYS_PER_WEEK,
+          divisor: (employee.workSchedule?.divisor ??
+            WorkDayDivisor.FIVE_DAYS_PER_WEEK) as WorkDayDivisor,
           isMinimumWageEarner: compensation.isTaxExempt,
           customPagibigDeductionCents:
             compensation.customPagibigDeductionCents ?? undefined,

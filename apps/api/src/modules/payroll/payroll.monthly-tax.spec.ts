@@ -367,6 +367,7 @@ describe('PayrollService regular employment eligibility', () => {
       run.cutoffStartDate,
       run.cutoffEndDate,
       tx,
+      undefined,
     );
   });
 
@@ -389,6 +390,7 @@ describe('PayrollService regular employment eligibility', () => {
         new Date('2026-09-21'),
         run.cutoffEndDate,
         tx,
+        undefined,
       );
     },
   );
@@ -446,5 +448,33 @@ describe('PayrollService regular employment eligibility', () => {
     ).rejects.toThrow('Employee EMP-1: Incomplete attendance: 2026-09-21');
     expect(tx.payslip.create).not.toHaveBeenCalled();
     expect(tx.loanPayment.create).not.toHaveBeenCalled();
+  });
+
+  it('threads the employee work schedule into the attendance cutoff summary', async () => {
+    const tx = mockTransaction([]);
+    const employee = (await tx.employee.findMany())[0];
+    employee.workSchedule = {
+      workingWeekdays: [1, 2, 3, 4, 5, 6],
+      dailyMinutes: 480,
+      breakMinutes: 60,
+      divisor: 313,
+    };
+    const timekeeping = {
+      getCutoffAttendanceSummary: jest.fn().mockResolvedValue(attendance),
+    };
+    await new PayrollService(timekeeping as never).executePayrollRun(run);
+    expect(timekeeping.getCutoffAttendanceSummary).toHaveBeenCalledWith(
+      employee.id,
+      run.organizationId,
+      run.cutoffStartDate,
+      run.cutoffEndDate,
+      tx,
+      {
+        workingWeekdays: [1, 2, 3, 4, 5, 6],
+        dailyMinutes: 480,
+        breakMinutes: 60,
+        divisor: 313,
+      },
+    );
   });
 });

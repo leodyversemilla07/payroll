@@ -1,5 +1,10 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { summarizeAttendanceRecords } from './timekeeping.service';
+import {
+  assertValidWorkSchedule,
+  DEFAULT_WORK_SCHEDULE,
+  isScheduledWorkday,
+  summarizeAttendanceRecords,
+} from './timekeeping.service';
 
 type AttendanceRecord = Parameters<
   typeof summarizeAttendanceRecords
@@ -98,5 +103,41 @@ describe('summarizeAttendanceRecords', () => {
     ).toThrow(
       'Double-holiday payroll requires an explicit approved rate breakdown',
     );
+  });
+});
+
+describe('work schedule validation', () => {
+  it('uses ISO weekdays and supports a Tuesday–Saturday schedule', () => {
+    const schedule = {
+      ...DEFAULT_WORK_SCHEDULE,
+      workingWeekdays: [2, 3, 4, 5, 6],
+      divisor: 261,
+    };
+
+    assertValidWorkSchedule(schedule);
+    expect(
+      isScheduledWorkday(new Date('2026-11-16T00:00:00.000Z'), schedule),
+    ).toBe(false);
+    expect(
+      isScheduledWorkday(new Date('2026-11-17T00:00:00.000Z'), schedule),
+    ).toBe(true);
+    expect(
+      isScheduledWorkday(new Date('2026-11-22T00:00:00.000Z'), schedule),
+    ).toBe(false);
+  });
+
+  it.each([
+    { workingWeekdays: [1, 1, 2, 3, 4], message: 'unique weekdays' },
+    { workingWeekdays: [0, 1, 2, 3, 4], message: 'unique weekdays' },
+    { dailyMinutes: 0, message: 'daily shift' },
+    { breakMinutes: 480, message: 'shorter break' },
+    { divisor: 260, message: '261/313/365-day divisor' },
+  ])('rejects invalid schedule configuration', (override) => {
+    expect(() =>
+      assertValidWorkSchedule({
+        ...DEFAULT_WORK_SCHEDULE,
+        ...override,
+      }),
+    ).toThrow(override.message);
   });
 });

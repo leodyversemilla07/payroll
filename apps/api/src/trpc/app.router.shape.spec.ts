@@ -8,6 +8,7 @@ import type { YearEndTaxService } from '../modules/compliance/year-end-tax.servi
 import type { DashboardService } from '../modules/dashboard/dashboard.service';
 import type { EmployeesService } from '../modules/employees/employees.service';
 import type { HolidaysService } from '../modules/holidays/holidays.service';
+import type { WorkSchedulesService } from '../modules/holidays/work-schedules.service';
 import type { LeavesService } from '../modules/leaves/leaves.service';
 import type { LoansService } from '../modules/loans/loans.service';
 import type { NotificationService } from '../modules/notifications/notifications.service';
@@ -125,6 +126,11 @@ const EXPECTED_PROCEDURES = [
   'holidays.update',
   'holidays.delete',
   'holidays.populatePresets',
+  'holidays.workSchedulesList',
+  'holidays.workSchedulesCreate',
+  'holidays.workSchedulesUpdate',
+  'holidays.workSchedulesDelete',
+  'holidays.workSchedulesAssign',
 ].sort();
 
 const EXPECTED_PROCEDURE_TYPES: Record<string, 'query' | 'mutation'> = {
@@ -204,6 +210,11 @@ const EXPECTED_PROCEDURE_TYPES: Record<string, 'query' | 'mutation'> = {
   'holidays.create': 'mutation',
   'holidays.update': 'mutation',
   'holidays.delete': 'mutation',
+  'holidays.workSchedulesList': 'query',
+  'holidays.workSchedulesCreate': 'mutation',
+  'holidays.workSchedulesUpdate': 'mutation',
+  'holidays.workSchedulesDelete': 'mutation',
+  'holidays.workSchedulesAssign': 'mutation',
   'notifications.list': 'query',
   'notifications.unreadCount': 'query',
   'notifications.markRead': 'mutation',
@@ -227,6 +238,7 @@ describe('createApiRouter (shape)', () => {
     auditService: stub<AuditService>(),
     dashboardService: stub<DashboardService>(),
     holidaysService: stub<HolidaysService>(),
+    workSchedulesService: stub<WorkSchedulesService>(),
     notificationService: stub<NotificationService>(),
     priorEmploymentService: stub<PriorEmploymentService>(),
     monthlyRemittanceService: stub<MonthlyRemittanceService>(),

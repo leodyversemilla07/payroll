@@ -14,6 +14,7 @@ import { YearEndTaxService } from './modules/compliance/year-end-tax.service';
 import { DashboardService } from './modules/dashboard/dashboard.service';
 import { EmployeesService } from './modules/employees/employees.service';
 import { HolidaysService } from './modules/holidays/holidays.service';
+import { WorkSchedulesService } from './modules/holidays/work-schedules.service';
 import { LeavesService } from './modules/leaves/leaves.service';
 import { LoansService } from './modules/loans/loans.service';
 import { NotificationService } from './modules/notifications/notifications.service';
@@ -45,6 +46,7 @@ import { TrpcModule } from './trpc/trpc.module';
     LeavesService,
     DashboardService,
     HolidaysService,
+    WorkSchedulesService,
     NotificationService,
     StorageService,
     PayslipPdfService,
@@ -67,6 +69,7 @@ import { TrpcModule } from './trpc/trpc.module';
     LeavesService,
     DashboardService,
     HolidaysService,
+    WorkSchedulesService,
     NotificationService,
     StorageService,
     PayslipPdfService,

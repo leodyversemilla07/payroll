@@ -42,9 +42,17 @@ describe('holidays.router', () => {
     populateNationalPresets: jest.fn(),
   };
   const mockAuditService = { record: jest.fn() };
+  const mockWorkSchedulesService = {
+    list: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+    assign: jest.fn(),
+  };
 
   const routerContext = createRouterContext(new TrpcService(), {
     holidaysService: mockHolidaysService,
+    workSchedulesService: mockWorkSchedulesService,
     auditService: mockAuditService,
   } as unknown as RouterServices);
 
@@ -230,6 +238,138 @@ describe('holidays.router', () => {
           },
         }),
       );
+    });
+  });
+
+  describe('work schedules', () => {
+    const schedule = {
+      id: '44444444-4444-4444-8444-444444444444',
+      organizationId: 'org-1',
+      name: 'Standard Monday–Friday',
+      workingWeekdays: [1, 2, 3, 4, 5],
+      dailyMinutes: 480,
+      breakMinutes: 60,
+      divisor: 261 as const,
+      isDefault: true,
+    };
+
+    it('allows HR_ADMIN to list work schedules', async () => {
+      mockWorkSchedulesService.list.mockResolvedValue([schedule]);
+      const caller = router.createCaller(context(Role.HR_ADMIN));
+
+      const result = await caller.workSchedulesList();
+      expect(result).toEqual([schedule]);
+      expect(mockWorkSchedulesService.list).toHaveBeenCalledWith('org-1');
+    });
+
+    it.each([
+      Role.PAYROLL_SPECIALIST,
+      Role.DEPARTMENT_MANAGER,
+      Role.EMPLOYEE,
+      null,
+    ])('denies %s from listing work schedules', async (role) => {
+      const caller = router.createCaller(context(role));
+      await expect(caller.workSchedulesList()).rejects.toMatchObject({
+        code: role ? 'FORBIDDEN' : 'UNAUTHORIZED',
+      });
+      expect(mockWorkSchedulesService.list).not.toHaveBeenCalled();
+    });
+
+    it('allows HR_ADMIN to create a work schedule and records audit log', async () => {
+      mockWorkSchedulesService.create.mockResolvedValue(schedule);
+      const caller = router.createCaller(context(Role.HR_ADMIN));
+
+      const result = await caller.workSchedulesCreate({
+        name: schedule.name,
+        workingWeekdays: schedule.workingWeekdays,
+        dailyMinutes: schedule.dailyMinutes,
+        breakMinutes: schedule.breakMinutes,
+        divisor: schedule.divisor,
+        isDefault: true,
+      });
+      expect(result).toEqual(schedule);
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'CREATE',
+          entityType: 'WorkSchedule',
+          entityId: schedule.id,
+        }),
+      );
+    });
+
+    it('rejects a work schedule with an unapproved divisor', async () => {
+      const caller = router.createCaller(context(Role.HR_ADMIN));
+      await expect(
+        caller.workSchedulesCreate({
+          name: 'Invalid schedule',
+          workingWeekdays: [1, 2, 3, 4, 5],
+          dailyMinutes: 480,
+          breakMinutes: 60,
+          divisor: 300 as unknown as 261,
+        }),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+      expect(mockWorkSchedulesService.create).not.toHaveBeenCalled();
+    });
+
+    it('allows HR_ADMIN to assign a work schedule to an employee', async () => {
+      mockWorkSchedulesService.assign.mockResolvedValue({
+        id: '55555555-5555-4555-8555-555555555555',
+        workScheduleId: schedule.id,
+      });
+      const caller = router.createCaller(context(Role.HR_ADMIN));
+
+      const result = await caller.workSchedulesAssign({
+        employeeId: '55555555-5555-4555-8555-555555555555',
+        scheduleId: schedule.id,
+      });
+      expect(result).toEqual({
+        id: '55555555-5555-4555-8555-555555555555',
+        workScheduleId: schedule.id,
+      });
+      expect(mockWorkSchedulesService.assign).toHaveBeenCalledWith(
+        'org-1',
+        '55555555-5555-4555-8555-555555555555',
+        schedule.id,
+      );
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'UPDATE',
+          entityType: 'EmployeeWorkSchedule',
+          entityId: '55555555-5555-4555-8555-555555555555',
+        }),
+      );
+    });
+
+    it.each([Role.EMPLOYEE, null])(
+      'denies %s from assigning a work schedule',
+      async (role) => {
+        const caller = router.createCaller(context(role));
+        await expect(
+          caller.workSchedulesAssign({
+            employeeId: '55555555-5555-4555-8555-555555555555',
+            scheduleId: schedule.id,
+          }),
+        ).rejects.toMatchObject({
+          code: role ? 'FORBIDDEN' : 'UNAUTHORIZED',
+        });
+        expect(mockWorkSchedulesService.assign).not.toHaveBeenCalled();
+      },
+    );
+
+    it('maps ConflictException from schedule deletion to CONFLICT error', async () => {
+      mockWorkSchedulesService.delete.mockRejectedValue(
+        new ConflictException(
+          'Remove or reassign employees before deleting this schedule',
+        ),
+      );
+      const caller = router.createCaller(context(Role.HR_ADMIN));
+
+      await expect(
+        caller.workSchedulesDelete({ id: schedule.id }),
+      ).rejects.toMatchObject({
+        code: 'CONFLICT',
+        message: 'Remove or reassign employees before deleting this schedule',
+      });
     });
   });
 });

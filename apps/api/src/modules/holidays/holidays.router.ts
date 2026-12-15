@@ -12,6 +12,12 @@ import {
   populatePresetsSchema,
   updateHolidaySchema,
 } from './holidays.validation';
+import {
+  assignWorkScheduleSchema,
+  deleteWorkScheduleSchema,
+  updateWorkScheduleSchema,
+  workScheduleInputSchema,
+} from './work-schedules.validation';
 
 async function withHolidayErrors<T>(operation: () => Promise<T>): Promise<T> {
   try {
@@ -52,6 +58,7 @@ export function createHolidaysRouter(ctx: RouterContext) {
     protectedProcedure,
     hrProcedure,
     holidaysService,
+    workSchedulesService,
     auditService,
   } = ctx;
 
@@ -122,6 +129,91 @@ export function createHolidaysRouter(ctx: RouterContext) {
         return deleted;
       }),
     ),
+
+    workSchedulesList: hrProcedure.query(({ ctx }) =>
+      workSchedulesService.list(ctx.user.organizationId),
+    ),
+
+    workSchedulesCreate: hrProcedure
+      .input(workScheduleInputSchema)
+      .mutation(({ input, ctx }) =>
+        withHolidayErrors(async () => {
+          const schedule = await workSchedulesService.create(
+            ctx.user.organizationId,
+            input,
+          );
+          await auditService.record({
+            user: ctx.user,
+            request: ctx.req,
+            action: 'CREATE',
+            entityType: 'WorkSchedule',
+            entityId: schedule.id,
+            newValue: schedule,
+          });
+          return schedule;
+        }),
+      ),
+
+    workSchedulesUpdate: hrProcedure
+      .input(updateWorkScheduleSchema)
+      .mutation(({ input, ctx }) =>
+        withHolidayErrors(async () => {
+          const schedule = await workSchedulesService.update(
+            ctx.user.organizationId,
+            input.id,
+            input,
+          );
+          await auditService.record({
+            user: ctx.user,
+            request: ctx.req,
+            action: 'UPDATE',
+            entityType: 'WorkSchedule',
+            entityId: schedule.id,
+            newValue: schedule,
+          });
+          return schedule;
+        }),
+      ),
+
+    workSchedulesDelete: hrProcedure
+      .input(deleteWorkScheduleSchema)
+      .mutation(({ input, ctx }) =>
+        withHolidayErrors(async () => {
+          const schedule = await workSchedulesService.delete(
+            ctx.user.organizationId,
+            input.id,
+          );
+          await auditService.record({
+            user: ctx.user,
+            request: ctx.req,
+            action: 'DELETE',
+            entityType: 'WorkSchedule',
+            entityId: schedule.id,
+          });
+          return schedule;
+        }),
+      ),
+
+    workSchedulesAssign: hrProcedure
+      .input(assignWorkScheduleSchema)
+      .mutation(({ input, ctx }) =>
+        withHolidayErrors(async () => {
+          const employee = await workSchedulesService.assign(
+            ctx.user.organizationId,
+            input.employeeId,
+            input.scheduleId,
+          );
+          await auditService.record({
+            user: ctx.user,
+            request: ctx.req,
+            action: 'UPDATE',
+            entityType: 'EmployeeWorkSchedule',
+            entityId: employee.id,
+            newValue: { workScheduleId: employee.workScheduleId },
+          });
+          return employee;
+        }),
+      ),
 
     populatePresets: hrProcedure
       .input(populatePresetsSchema)

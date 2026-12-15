@@ -73,7 +73,9 @@ export class TimekeepingService {
       Prisma.TransactionClient,
       'dailyTimeRecord' | 'leaveRequest'
     > = prisma,
+    schedule: WorkScheduleConfig = DEFAULT_WORK_SCHEDULE,
   ): Promise<AttendanceSummary> {
+    assertValidWorkSchedule(schedule);
     const records = await database.dailyTimeRecord.findMany({
       where: {
         employeeId,
@@ -105,7 +107,7 @@ export class TimekeepingService {
     // Mon–Fri days plus one explicit half day are supported. Fail closed for
     // other fractions, overlapping or ambiguous schedules rather than
     // silently overpaying.
-    const HALF_SHIFT_MINUTES = 240;
+    const HALF_SHIFT_MINUTES = schedule.dailyMinutes / 2;
     const paidLeaveDates = new Set<number>();
     const halfLeaveDates = new Set<number>();
     for (const leave of paidLeaves) {
@@ -120,8 +122,7 @@ export class TimekeepingService {
       const partialTime = leave.partialDate?.getTime() ?? null;
       let workingDays = 0;
       for (let day = start; day <= end; day += 86_400_000) {
-        const weekday = new Date(day).getUTCDay();
-        if (weekday === 0 || weekday === 6) continue;
+        if (!isScheduledWorkday(new Date(day), schedule)) continue;
         workingDays += 1;
         if (day === partialTime) continue;
         if (day < startDate.getTime() || day > endDate.getTime()) continue;
@@ -133,10 +134,8 @@ export class TimekeepingService {
         paidLeaveDates.add(day);
       }
       if (partialTime !== null) {
-        const partialWeekday = new Date(partialTime).getUTCDay();
         if (
-          partialWeekday === 0 ||
-          partialWeekday === 6 ||
+          !isScheduledWorkday(new Date(partialTime), schedule) ||
           partialTime < start ||
           partialTime > end
         ) {
@@ -221,7 +220,7 @@ export class TimekeepingService {
         .filter((record) => !paidLeaveDates.has(record.date.getTime()))
         .map((record) =>
           halfLeaveDates.has(record.date.getTime())
-            ? reconcileHalfDayDeductions(record)
+            ? reconcileHalfDayDeductions(record, HALF_SHIFT_MINUTES)
             : record,
         ),
       ...[...paidLeaveDates].map(() => ({
@@ -236,7 +235,13 @@ export class TimekeepingService {
       })),
     ];
     const summary = summarizeAttendanceRecords(effectiveRecords);
-    assertCompleteWeekdayCoverage(records, paidLeaveDates, startDate, endDate);
+    assertCompleteWeekdayCoverage(
+      records,
+      paidLeaveDates,
+      startDate,
+      endDate,
+      schedule,
+    );
     const paidLeaveDays = paidLeaveDates.size + halfLeaveDates.size * 0.5;
     return paidLeaveDays > 0 ? { ...summary, paidLeaveDays } : summary;
   }
@@ -608,6 +613,48 @@ export class TimekeepingService {
   }
 }
 
+export interface WorkScheduleConfig {
+  workingWeekdays: readonly number[];
+  dailyMinutes: number;
+  breakMinutes: number;
+  divisor: number;
+}
+
+export const DEFAULT_WORK_SCHEDULE: WorkScheduleConfig = {
+  workingWeekdays: [1, 2, 3, 4, 5],
+  dailyMinutes: 480,
+  breakMinutes: 60,
+  divisor: 261,
+};
+
+export function assertValidWorkSchedule(schedule: WorkScheduleConfig): void {
+  const weekdays = [...schedule.workingWeekdays];
+  if (
+    weekdays.length === 0 ||
+    weekdays.some((day) => !Number.isInteger(day) || day < 1 || day > 7) ||
+    new Set(weekdays).size !== weekdays.length ||
+    !Number.isInteger(schedule.dailyMinutes) ||
+    schedule.dailyMinutes < 1 ||
+    schedule.dailyMinutes > 1_440 ||
+    !Number.isInteger(schedule.breakMinutes) ||
+    schedule.breakMinutes < 0 ||
+    schedule.breakMinutes >= schedule.dailyMinutes ||
+    ![261, 313, 365].includes(schedule.divisor)
+  ) {
+    throw new UnprocessableEntityException(
+      'Work schedule must define unique weekdays, a daily shift, a shorter break, and an approved 261/313/365-day divisor',
+    );
+  }
+}
+
+export function isScheduledWorkday(
+  date: Date,
+  schedule: WorkScheduleConfig,
+): boolean {
+  const isoWeekday = date.getUTCDay() === 0 ? 7 : date.getUTCDay();
+  return schedule.workingWeekdays.includes(isoWeekday);
+}
+
 export interface AttendanceCorrectionInput {
   employeeId: string;
   organizationId: string;
@@ -626,14 +673,17 @@ export interface AttendanceCorrectionInput {
 }
 
 /**
- * The supported eight-hour weekday model credits four hours of paid leave.
- * Accept either full-shift deductions or explicitly leave-adjusted deductions.
- * Never subtract the credit twice or erase a real shortfall. Without an AM/PM
- * shift calendar, split/contradictory shortfalls require manual reconciliation.
- * This overlay does not modify the source DTR.
+ * The paid half-day credit is half of the schedule's daily shift (four hours
+ * on the standard eight-hour model). Accept either full-shift deductions or
+ * explicitly leave-adjusted deductions. Never subtract the credit twice or
+ * erase a real shortfall. Without an AM/PM shift calendar, split/contradictory
+ * shortfalls require manual reconciliation. This overlay does not modify the
+ * source DTR.
  */
-function reconcileHalfDayDeductions(record: DailyTimeRecord): DailyTimeRecord {
-  const paidHalfMinutes = 240;
+function reconcileHalfDayDeductions(
+  record: DailyTimeRecord,
+  paidHalfMinutes: number,
+): DailyTimeRecord {
   const remainingShortfall = paidHalfMinutes - record.actualWorkedMinutes;
   const { tardinessMinutes, undertimeMinutes } = record;
   const recordedShortfall = tardinessMinutes + undertimeMinutes;
@@ -656,7 +706,7 @@ function reconcileHalfDayDeductions(record: DailyTimeRecord): DailyTimeRecord {
       };
   }
   throw new UnprocessableEntityException(
-    'Half-day attendance deductions do not reconcile with worked minutes and the paid four-hour credit; reconcile the remaining half shift manually',
+    'Half-day attendance deductions do not reconcile with worked minutes and the paid half-shift credit; reconcile the remaining half shift manually',
   );
 }
 
@@ -674,6 +724,7 @@ function assertCompleteWeekdayCoverage(
   paidLeaveDates: ReadonlySet<number>,
   startDate: Date,
   endDate: Date,
+  schedule: WorkScheduleConfig,
 ) {
   const recordsByDate = new Map(
     records.map((record) => [record.date.getTime(), record]),
@@ -685,7 +736,7 @@ function assertCompleteWeekdayCoverage(
     day <= endDate.getTime();
     day += 86_400_000
   ) {
-    if ([0, 6].includes(new Date(day).getUTCDay()) || paidLeaveDates.has(day))
+    if (!isScheduledWorkday(new Date(day), schedule) || paidLeaveDates.has(day))
       continue;
     const record = recordsByDate.get(day);
     const date = new Date(day).toISOString().slice(0, 10);

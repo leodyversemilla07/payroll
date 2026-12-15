@@ -44,6 +44,12 @@ describe('leave cancellation and original-debit credit restoration', () => {
   const service = new LeavesService();
   const audit = jest.fn();
   const tx = {
+    employee: {
+      findFirst: jest.fn(async () => ({
+        id: 'employee-1',
+        workSchedule: null,
+      })),
+    },
     leaveRequest: {
       findFirst: jest.fn(),
       updateMany: jest.fn(),

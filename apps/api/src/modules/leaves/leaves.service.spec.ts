@@ -46,6 +46,12 @@ function mockApproval(
     approvedById,
   });
   const transaction = {
+    employee: {
+      findFirst: jest.fn(async () => ({
+        id: 'employee-1',
+        workSchedule: null,
+      })),
+    },
     payrollRun: {
       findFirst: jest.fn(async () =>
         options.processed ? { id: 'run-1' } : null,

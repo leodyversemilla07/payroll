@@ -8,6 +8,13 @@ import { type Prisma, prisma } from '@workspace/db';
 import { calculateEmployeeFinalPay } from './employee-final-pay';
 import type { FinalPayPreviewInput } from './final-pay.inputs';
 
+/**
+ * The standard Monday–Friday divisor used when an employee has no assigned
+ * work schedule. Employees on a six-day (313) or continuous-operations (365)
+ * schedule must derive their daily/hourly rates from their own divisor.
+ */
+const DEFAULT_WORK_DAY_DIVISOR = 261n;
+
 export interface UpdateEmployeeInput {
   id: string;
   organizationId: string;
@@ -52,6 +59,7 @@ export interface UpdateEmployeeInput {
   hourlyBasicRatePesos?: number;
   isTaxExempt?: boolean;
   isManagerial?: boolean;
+  workScheduleId?: string | null;
 }
 
 export interface RegisterEmployeeInput {
@@ -86,6 +94,7 @@ export interface RegisterEmployeeInput {
   hourlyBasicRatePesos?: number;
   isTaxExempt?: boolean;
   isManagerial?: boolean;
+  workScheduleId?: string | null;
 }
 
 @Injectable()
@@ -111,6 +120,9 @@ export class EmployeesService {
         },
         branch: {
           select: { id: true, name: true, code: true },
+        },
+        workSchedule: {
+          select: { id: true, name: true },
         },
       },
       orderBy: { lastName: 'asc' },
@@ -162,6 +174,23 @@ export class EmployeesService {
       throw new BadRequestException('Organization not found');
     }
 
+    let workDayDivisor = DEFAULT_WORK_DAY_DIVISOR;
+    if (input.workScheduleId) {
+      const schedule = await client.workSchedule.findFirst({
+        where: {
+          id: input.workScheduleId,
+          organizationId: input.organizationId,
+        },
+        select: { id: true, divisor: true },
+      });
+      if (!schedule) {
+        throw new BadRequestException(
+          'A work schedule belonging to the organization is required',
+        );
+      }
+      workDayDivisor = BigInt(schedule.divisor);
+    }
+
     const branch = await client.branch.findFirst({
       where: { id: input.branchId, organizationId: input.organizationId },
     });
@@ -194,18 +223,18 @@ export class EmployeesService {
       const dailyPesos =
         input.dailyBasicRatePesos ?? input.monthlyBasicRatePesos ?? 0;
       dailyRateCents = BigInt(Math.round(dailyPesos * 100));
-      monthlyRateCents = (dailyRateCents * 261n) / 12n;
+      monthlyRateCents = (dailyRateCents * workDayDivisor) / 12n;
       hourlyRateCents = dailyRateCents / 8n;
     } else if (payBasis === 'HOURLY') {
       const hourlyPesos =
         input.hourlyBasicRatePesos ?? input.monthlyBasicRatePesos ?? 0;
       hourlyRateCents = BigInt(Math.round(hourlyPesos * 100));
       dailyRateCents = hourlyRateCents * 8n;
-      monthlyRateCents = (dailyRateCents * 261n) / 12n;
+      monthlyRateCents = (dailyRateCents * workDayDivisor) / 12n;
     } else {
       const monthlyPesos = input.monthlyBasicRatePesos ?? 0;
       monthlyRateCents = BigInt(Math.round(monthlyPesos * 100));
-      dailyRateCents = (monthlyRateCents * 12n) / 261n;
+      dailyRateCents = (monthlyRateCents * 12n) / workDayDivisor;
       hourlyRateCents = dailyRateCents / 8n;
     }
 
@@ -244,6 +273,9 @@ export class EmployeesService {
         bankAccountNumber: input.bankAccountNumber,
         bankAccountName: input.bankAccountName,
         isManagerial: input.isManagerial ?? false,
+        ...(input.workScheduleId !== undefined
+          ? { workScheduleId: input.workScheduleId }
+          : {}),
         compensation: {
           create: {
             basicRateMonthlyCents: monthlyRateCents,
@@ -274,12 +306,36 @@ export class EmployeesService {
         compensation: true,
         branch: true,
         department: true,
+        workSchedule: true,
       },
     });
 
     if (!existing) {
       throw new NotFoundException('Employee not found');
     }
+
+    // The effective divisor follows the employee's schedule after the update:
+    // an explicitly assigned schedule wins, otherwise the current one stands.
+    let workDayDivisor =
+      existing.workSchedule?.divisor ?? Number(DEFAULT_WORK_DAY_DIVISOR);
+    if (input.workScheduleId) {
+      const schedule = await client.workSchedule.findFirst({
+        where: {
+          id: input.workScheduleId,
+          organizationId: input.organizationId,
+        },
+        select: { id: true, divisor: true },
+      });
+      if (!schedule) {
+        throw new BadRequestException(
+          'A work schedule belonging to the organization is required',
+        );
+      }
+      workDayDivisor = schedule.divisor;
+    } else if (input.workScheduleId === null) {
+      workDayDivisor = Number(DEFAULT_WORK_DAY_DIVISOR);
+    }
+    const workDayDivisorBigInt = BigInt(workDayDivisor);
 
     if (input.branchId && input.branchId !== existing.branchId) {
       const branch = await client.branch.findFirst({
@@ -370,7 +426,7 @@ export class EmployeesService {
             ? Number(existing.compensation.basicRateDailyCents) / 100
             : 0);
         dailyRateCents = BigInt(Math.round(dailyPesos * 100));
-        monthlyRateCents = (dailyRateCents * 261n) / 12n;
+        monthlyRateCents = (dailyRateCents * workDayDivisorBigInt) / 12n;
         hourlyRateCents = dailyRateCents / 8n;
       } else if (newPayBasis === 'HOURLY') {
         const hourlyPesos =
@@ -381,7 +437,7 @@ export class EmployeesService {
             : 0);
         hourlyRateCents = BigInt(Math.round(hourlyPesos * 100));
         dailyRateCents = hourlyRateCents * 8n;
-        monthlyRateCents = (dailyRateCents * 261n) / 12n;
+        monthlyRateCents = (dailyRateCents * workDayDivisorBigInt) / 12n;
       } else {
         const monthlyPesos =
           input.monthlyBasicRatePesos ??
@@ -389,7 +445,7 @@ export class EmployeesService {
             ? Number(existing.compensation.basicRateMonthlyCents) / 100
             : 0);
         monthlyRateCents = BigInt(Math.round(monthlyPesos * 100));
-        dailyRateCents = (monthlyRateCents * 12n) / 261n;
+        dailyRateCents = (monthlyRateCents * 12n) / workDayDivisorBigInt;
         hourlyRateCents = dailyRateCents / 8n;
       }
 
@@ -484,6 +540,9 @@ export class EmployeesService {
         }),
         ...(input.isManagerial !== undefined && {
           isManagerial: input.isManagerial,
+        }),
+        ...(input.workScheduleId !== undefined && {
+          workScheduleId: input.workScheduleId,
         }),
         ...(input.bankName !== undefined && { bankName: input.bankName }),
         ...(input.bankAccountNumber !== undefined && {

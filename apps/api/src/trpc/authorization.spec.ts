@@ -10,6 +10,7 @@ import type { YearEndTaxService } from '../modules/compliance/year-end-tax.servi
 import type { DashboardService } from '../modules/dashboard/dashboard.service';
 import type { EmployeesService } from '../modules/employees/employees.service';
 import type { HolidaysService } from '../modules/holidays/holidays.service';
+import type { WorkSchedulesService } from '../modules/holidays/work-schedules.service';
 import type { LeavesService } from '../modules/leaves/leaves.service';
 import type { LoansService } from '../modules/loans/loans.service';
 import type { NotificationService } from '../modules/notifications/notifications.service';
@@ -94,6 +95,7 @@ describe('tRPC authorization', () => {
     auditService,
     dashboardService: {} as DashboardService,
     holidaysService: {} as HolidaysService,
+    workSchedulesService: {} as WorkSchedulesService,
     notificationService: {} as NotificationService,
     priorEmploymentService,
     monthlyRemittanceService,

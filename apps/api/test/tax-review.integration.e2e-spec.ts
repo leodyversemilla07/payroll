@@ -11,6 +11,7 @@ import { YearEndTaxService } from '../src/modules/compliance/year-end-tax.servic
 import { DashboardService } from '../src/modules/dashboard/dashboard.service';
 import { EmployeesService } from '../src/modules/employees/employees.service';
 import { HolidaysService } from '../src/modules/holidays/holidays.service';
+import { WorkSchedulesService } from '../src/modules/holidays/work-schedules.service';
 import { LeavesService } from '../src/modules/leaves/leaves.service';
 import { LoansService } from '../src/modules/loans/loans.service';
 import { NotificationService } from '../src/modules/notifications/notifications.service';
@@ -32,6 +33,7 @@ const router = createApiRouter({
   auditService: audit,
   dashboardService: new DashboardService(),
   holidaysService: new HolidaysService(),
+  workSchedulesService: new WorkSchedulesService(),
   notificationService: new NotificationService(),
   priorEmploymentService: new PriorEmploymentService(),
   monthlyRemittanceService: new MonthlyRemittanceService(),

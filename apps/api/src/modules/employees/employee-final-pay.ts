@@ -86,6 +86,7 @@ export async function calculateEmployeeFinalPay(input: FinalPayPreviewInput) {
         where: { id: input.employeeId, organizationId: input.organizationId },
         include: {
           compensation: true,
+          workSchedule: true,
           loans: true,
           leaveBalances: { where: { year: taxYear } },
         },
@@ -109,6 +110,15 @@ export async function calculateEmployeeFinalPay(input: FinalPayPreviewInput) {
         throw new UnprocessableEntityException(
           'Recorded compensation requires reconciliation before final-pay preview',
         );
+      // Monthly employees derive their daily rate from their work schedule's
+      // divisor. The stored daily rate can predate a schedule change, so
+      // re-derive it here to keep statutory day-based benefits (unpaid salary
+      // and RA 7641 retirement pay) on the employee's current divisor.
+      const dailyRateCents =
+        employee.payBasis === 'MONTHLY'
+          ? (employee.compensation.basicRateMonthlyCents * 12n) /
+            BigInt(employee.workSchedule?.divisor ?? 261)
+          : employee.compensation.basicRateDailyCents;
       const pendingPayroll = await tx.payrollRun.findFirst({
         where: {
           organizationId: input.organizationId,
@@ -280,7 +290,7 @@ export async function calculateEmployeeFinalPay(input: FinalPayPreviewInput) {
         result = calculateFinalPay({
           separationType: SeparationType[input.separationType],
           monthlyBasicRateCents: employee.compensation.basicRateMonthlyCents,
-          dailyRateCents: employee.compensation.basicRateDailyCents,
+          dailyRateCents,
           yearsOfService,
           retireeAge:
             input.separationType === 'RETIREMENT'

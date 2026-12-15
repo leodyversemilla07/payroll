@@ -41,6 +41,9 @@ describe('EmployeesService', () => {
         branch: {
           select: { id: true, name: true, code: true },
         },
+        workSchedule: {
+          select: { id: true, name: true },
+        },
       },
       orderBy: { lastName: 'asc' },
     });

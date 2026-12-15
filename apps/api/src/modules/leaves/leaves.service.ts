@@ -165,7 +165,12 @@ export class LeavesService {
       data.organizationId,
       database,
     );
-    const schedule = validateLeaveSchedule(data);
+    const workingWeekdays = await this.resolveWorkingWeekdays(
+      data.employeeId,
+      data.organizationId,
+      database,
+    );
+    const schedule = validateLeaveSchedule(data, workingWeekdays);
     const overlap = await database.leaveRequest.findFirst({
       where: {
         employeeId: data.employeeId,
@@ -219,11 +224,18 @@ export class LeavesService {
         throw new ForbiddenException(
           'You cannot approve your own employee leave request',
         );
-      const schedule = validateLeaveSchedule({
-        ...request,
-        daysCount: Number(request.daysCount),
-        partialDate: request.partialDate ?? undefined,
-      });
+      const schedule = validateLeaveSchedule(
+        {
+          ...request,
+          daysCount: Number(request.daysCount),
+          partialDate: request.partialDate ?? undefined,
+        },
+        await this.resolveWorkingWeekdays(
+          request.employeeId,
+          organizationId,
+          transaction,
+        ),
+      );
       const processed = await transaction.payrollRun.findFirst({
         where: {
           organizationId,
@@ -395,11 +407,18 @@ export class LeavesService {
       let balance: LeaveBalance | null = null;
       let refundedDays: Prisma.Decimal | null = null;
       if (input.expectedStatus === 'APPROVED') {
-        const schedule = validateLeaveSchedule({
-          ...previous,
-          daysCount: Number(previous.daysCount),
-          partialDate: previous.partialDate ?? undefined,
-        });
+        const schedule = validateLeaveSchedule(
+          {
+            ...previous,
+            daysCount: Number(previous.daysCount),
+            partialDate: previous.partialDate ?? undefined,
+          },
+          await this.resolveWorkingWeekdays(
+            previous.employeeId,
+            input.organizationId,
+            transaction,
+          ),
+        );
         const processed = await transaction.payrollRun.findFirst({
           where: {
             organizationId: input.organizationId,
@@ -522,7 +541,7 @@ export class LeavesService {
   ) {
     const employee = await prisma.employee.findFirst({
       where: { id: employeeId, organizationId },
-      include: { compensation: true },
+      include: { compensation: true, workSchedule: true },
     });
     if (!employee?.compensation)
       throw new NotFoundException('Employee or active compensation not found');
@@ -550,13 +569,20 @@ export class LeavesService {
       throw new UnprocessableEntityException(
         'SIL conversion cannot exceed the recorded available balance',
       );
+    // Monthly employees' daily rate follows their work schedule's divisor;
+    // the stored daily rate can predate a schedule change.
+    const dailyRateCents =
+      employee.payBasis === 'MONTHLY'
+        ? (employee.compensation.basicRateMonthlyCents * 12n) /
+          BigInt(employee.workSchedule?.divisor ?? 261)
+        : employee.compensation.basicRateDailyCents;
     return {
       employeeId,
       employeeName: `${employee.firstName} ${employee.lastName}`,
       requestedDays,
       availableBalanceDays: availableDays,
       ...calculateSilCashConversion({
-        dailyRateCents: employee.compensation.basicRateDailyCents,
+        dailyRateCents,
         unusedLeaveDays: requestedDays,
       }),
     };
@@ -573,14 +599,37 @@ export class LeavesService {
     });
     if (!employee) throw new NotFoundException('Employee not found');
   }
+
+  // Leave day counts follow the employee's assigned work schedule, not a
+  // hardcoded Monday–Friday model. Employees without a schedule keep the
+  // standard five-day week. The lookup stays tenant-scoped even though the
+  // caller has already authorized the employee.
+  private async resolveWorkingWeekdays(
+    employeeId: string,
+    organizationId: string,
+    database: Pick<Prisma.TransactionClient, 'employee'> = prisma,
+  ): Promise<readonly number[]> {
+    const employee = await database.employee.findFirst({
+      where: { id: employeeId, organizationId },
+      select: { workSchedule: { select: { workingWeekdays: true } } },
+    });
+    const weekdays = employee?.workSchedule?.workingWeekdays;
+    if (!weekdays || weekdays.length === 0) return DEFAULT_LEAVE_WEEKDAYS;
+    return weekdays;
+  }
 }
 
-export function validateLeaveSchedule(data: {
-  startDate: Date;
-  endDate: Date;
-  daysCount: number;
-  partialDate?: Date;
-}) {
+export function validateLeaveSchedule(
+  data: {
+    startDate: Date;
+    endDate: Date;
+    daysCount: number;
+    partialDate?: Date;
+  },
+  // ISO weekdays (1 = Monday … 7 = Sunday). Defaults to the standard
+  // Monday–Friday model when the employee has no assigned work schedule.
+  workingWeekdays: readonly number[] = DEFAULT_LEAVE_WEEKDAYS,
+) {
   const startDate = normalizeLeaveDate(data.startDate);
   const endDate = normalizeLeaveDate(data.endDate);
   if (
@@ -600,25 +649,23 @@ export function validateLeaveSchedule(data: {
       'Leave days must be a positive multiple of 0.5',
     );
   }
+  const weekdays = new Set(workingWeekdays);
   let workingDays = 0;
   for (
     let day = startDate.getTime();
     day <= endDate.getTime();
     day += 86_400_000
   ) {
-    const weekday = new Date(day).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) workingDays++;
+    if (weekdays.has(toIsoWeekday(new Date(day)))) workingDays++;
   }
   const partialDate =
     data.partialDate === undefined
       ? null
       : normalizeLeaveDate(data.partialDate);
   if (partialDate) {
-    const weekday = partialDate.getUTCDay();
     if (
       data.daysCount !== workingDays - 0.5 ||
-      weekday === 0 ||
-      weekday === 6 ||
+      !weekdays.has(toIsoWeekday(partialDate)) ||
       partialDate < startDate ||
       partialDate > endDate
     ) {
@@ -632,6 +679,13 @@ export function validateLeaveSchedule(data: {
     );
   }
   return { startDate, endDate, partialDate };
+}
+
+const DEFAULT_LEAVE_WEEKDAYS = [1, 2, 3, 4, 5] as const;
+
+function toIsoWeekday(date: Date): number {
+  const day = date.getUTCDay();
+  return day === 0 ? 7 : day;
 }
 function normalizeLeaveDate(value: Date): Date {
   if (!(value instanceof Date) || Number.isNaN(value.getTime()))
