@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import {
@@ -9,6 +8,7 @@ import {
   SheetTitle,
 } from "@workspace/ui/components/sheet";
 import { cn } from "@workspace/ui/lib/utils";
+import Link from "next/link";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { EditEmployeeForm } from "./edit-employee-form";

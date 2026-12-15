@@ -23,23 +23,23 @@ import { approvedWeekdayDtrs } from './fixtures/attendance';
 const audit = new AuditService();
 const timekeeping = new TimekeepingService();
 const router = createApiRouter({
-    trpcService: new TrpcService(),
-    employeesService: new EmployeesService(),
-    timekeepingService: timekeeping,
-    payrollService: new PayrollService(timekeeping),
-    loansService: new LoansService(),
-    leavesService: new LeavesService(),
-    authService: new AuthService(),
-    auditService: audit,
-    dashboardService: new DashboardService(),
-    holidaysService: new HolidaysService(),
-    notificationService: new NotificationService(),
-    priorEmploymentService: new PriorEmploymentService(),
-    monthlyRemittanceService: new MonthlyRemittanceService(),
-    withholdingExportsService: new WithholdingExportsService(),
-    yearEndTaxService: new YearEndTaxService(),
-    doleReportService: new DoleReportService(),
-  });
+  trpcService: new TrpcService(),
+  employeesService: new EmployeesService(),
+  timekeepingService: timekeeping,
+  payrollService: new PayrollService(timekeeping),
+  loansService: new LoansService(),
+  leavesService: new LeavesService(),
+  authService: new AuthService(),
+  auditService: audit,
+  dashboardService: new DashboardService(),
+  holidaysService: new HolidaysService(),
+  notificationService: new NotificationService(),
+  priorEmploymentService: new PriorEmploymentService(),
+  monthlyRemittanceService: new MonthlyRemittanceService(),
+  withholdingExportsService: new WithholdingExportsService(),
+  yearEndTaxService: new YearEndTaxService(),
+  doleReportService: new DoleReportService(),
+});
 type User = NonNullable<Context['user']>;
 const input = {
   cutoffStartDate: '2029-01-01',

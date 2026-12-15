@@ -69,8 +69,12 @@ export class EmailService {
         ? undefined
         : (process.env.EMAIL_DRIVER as 'resend' | 'smtp' | 'mock' | undefined));
 
-    const resendKey = config?.resendApiKey ?? (ambientConfigDisabled ? undefined : process.env.RESEND_API_KEY);
-    const smtpHost = config?.smtp?.host ?? (ambientConfigDisabled ? undefined : process.env.SMTP_HOST);
+    const resendKey =
+      config?.resendApiKey ??
+      (ambientConfigDisabled ? undefined : process.env.RESEND_API_KEY);
+    const smtpHost =
+      config?.smtp?.host ??
+      (ambientConfigDisabled ? undefined : process.env.SMTP_HOST);
 
     if (rawDriver) {
       this.driver = rawDriver;

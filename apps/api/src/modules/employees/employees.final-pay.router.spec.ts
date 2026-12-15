@@ -54,7 +54,9 @@ describe('Final-pay preview API contract', () => {
   const calculateFinalPaySettlement = jest.fn();
   const router = createApiRouter({
     trpcService: new TrpcService(),
-    employeesService: { calculateFinalPaySettlement } as unknown as EmployeesService,
+    employeesService: {
+      calculateFinalPaySettlement,
+    } as unknown as EmployeesService,
     timekeepingService: {} as TimekeepingService,
     payrollService: {} as PayrollService,
     loansService: {} as LoansService,
