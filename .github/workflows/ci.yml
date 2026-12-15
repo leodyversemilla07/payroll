@@ -13,7 +13,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A dedicated, fast check that the committed migration chain applies to a
+  # database that has never been touched, and that the schema it produces is
+  # the one Prisma is told to expect.
+  #
+  # This exists because a migration that only works against an already
+  # half-migrated local database can pass every developer's machine and then
+  # fail on the first fresh environment it meets. Keeping it in its own job
+  # makes it a distinct, required signal instead of one step buried inside a
+  # thirty-minute job that also lints, tests and builds.
+  migrations:
+    name: Migrations (virgin database + schema drift)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: payroll_migrations
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:password@localhost:5432/payroll_migrations?schema=public
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 12.7.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @workspace/db db:generate
+
+      - name: Apply every migration to a virgin database
+        run: pnpm db:migrate:deploy
+
+      - name: Re-apply migrations (must be a no-op)
+        run: pnpm db:migrate:deploy
+
+      - name: Verify the migrated schema matches prisma/schema.prisma
+        run: pnpm db:verify:schema
+
   verify:
+    needs: migrations
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -165,7 +226,7 @@ jobs:
           retention-days: 14
 
   browser-live:
-    needs: verify
+    needs: [migrations, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

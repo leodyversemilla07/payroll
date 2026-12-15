@@ -11,6 +11,7 @@
     "docker:down": "docker compose down",
     "auth:bootstrap": "pnpm build && pnpm --filter @workspace/api auth:bootstrap:prod",
     "db:migrate:deploy": "pnpm --filter @workspace/db db:migrate:deploy",
+    "db:verify:schema": "pnpm --filter @workspace/db db:verify:schema",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format .",
