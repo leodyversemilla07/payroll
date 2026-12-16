@@ -122,3 +122,53 @@ export type WorkSchedule = {
     divisor: number;
     is_default: boolean;
 };
+
+export type LeaveEmployee = {
+    id: string;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    department_name: string | null;
+};
+
+export type LeaveBalance = {
+    id: string;
+    leave_type: string;
+    total_credits: string;
+    used_credits: string;
+    balance: string;
+    revision: number;
+    year: number;
+};
+
+export type LeaveRequest = {
+    id: string;
+    leave_type: string;
+    start_date: string;
+    end_date: string;
+    days_count: string;
+    partial_date: string | null;
+    is_paid: boolean;
+    reason: string;
+    status: string;
+    created_at: string;
+};
+
+export type PendingLeaveRequest = {
+    id: string;
+    employee_id: string;
+    leave_type: string;
+    start_date: string;
+    end_date: string;
+    days_count: string;
+    is_paid: boolean;
+    reason: string;
+    status: string;
+    created_at: string;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    department_name: string | null;
+};

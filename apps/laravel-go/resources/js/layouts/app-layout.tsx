@@ -36,6 +36,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             <Link href="/work-schedules" className="text-muted-foreground hover:text-foreground">
                                 Work schedules
                             </Link>
+                            <Link href="/leaves/pending" className="text-muted-foreground hover:text-foreground">
+                                Leave requests
+                            </Link>
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">
                                 Notifications
                             </Link>
