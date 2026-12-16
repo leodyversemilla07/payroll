@@ -23,6 +23,12 @@ This repository is being migrated to the official Laravel for Go application sta
 - The Go port reads `services/payroll/testdata/golden.json`, a fixture the generator writes from the TypeScript engine. A change to either engine must regenerate the fixture and keep every amount equal.
 - Money is centavos in an `int64`. No float ever touches an amount.
 
+## The transactions of the domain
+
+- The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `apps/laravel-go/services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
+- A caller that already holds a transaction keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint. The test harness wraps every test in such a transaction.
+- A conflict of the database is retried three times, the way the legacy stack retried its payroll transactions. The work inside a transaction must therefore be free of side effects that cannot safely repeat.
+
 ## Legacy application
 
 - `apps/web`, `apps/api`, `packages/db`, `packages/payroll-engine`, and `packages/ui` are the legacy Next.js/NestJS/tRPC/Prisma implementation.

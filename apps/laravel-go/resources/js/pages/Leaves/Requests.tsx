@@ -1,6 +1,7 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
@@ -40,11 +41,17 @@ export default function LeavesRequests() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Leave requests</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            The leave {fullName(employee)} asked for in {year}.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Leave requests</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                The leave {fullName(employee)} asked for in {year}.
+                            </p>
+                        </div>
+
+                        <Link href="/leaves/requests/create" className={buttonVariants()}>
+                            Request leave
+                        </Link>
                     </div>
 
                     <Card>

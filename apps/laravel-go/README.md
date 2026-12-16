@@ -46,6 +46,18 @@ The domain schema is still owned by the legacy Prisma stack, so both application
 
 Every amount is a Philippine centavo held in an `int64`. No float ever touches money.
 
+### The leave workflow
+
+The employees file their leave, and the approvers decide it:
+
+- `services.FileLeaveRequest` checks the request against the working pattern of the employee: the days must match the working days of the range, unless the request is a half day, and the request may not overlap a request that is already pending or approved.
+- `services.DecideLeaveRequest` approves or rejects the request inside one transaction: the decision, the debit of the leave credit, and the revision of the credit are committed together. The debit only happens when the credit still holds the days of the request, so two decisions that race cannot both take the same days.
+- The approval is refused when a payroll run already covered the days, because an approval never rewrites a payslip that was already paid.
+- The approver may not decide their own request, and a request of another organization is hidden.
+- Every decision writes an audit entry, with the passwords, the secrets, the bank details, and the government numbers of an employee redacted.
+
+The helpers of `services/transactions.go` raise the isolation level of the transaction they begin, the way the legacy stack ran its leave, payroll, and compliance work at the serializable level. A caller that already holds a transaction — the test harness wraps every test in one — keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint.
+
 ### The payroll engine
 
 `packages/payroll-engine` of the legacy stack has run every payroll the employer ever paid, so it is the oracle of the Go port. A generator runs the TypeScript engine over the boundaries of every table and writes the results into `services/payroll/testdata/golden.json`; the Go tests read that fixture and compare every amount. The tests fail the moment the two engines disagree by a single centavo.

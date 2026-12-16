@@ -79,6 +79,17 @@ type Request struct {
 	CreatedAt   time.Time                 `json:"created_at" db:"createdAt"`
 }
 
+// Create shows the form of a leave request.
+func Create(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	if user.EmployeeID == nil {
+		return web.Fail(auth.DenyAsNotFound())
+	}
+
+	return inertia.Render("Leaves/Create", inertia.Props{})
+}
+
 // Balances reads the leave balances of an employee.
 func Balances(r *web.Request) *web.Response {
 	filters, employee, failure := read(r)
