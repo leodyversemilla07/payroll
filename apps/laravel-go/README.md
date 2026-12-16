@@ -70,6 +70,22 @@ node services/payroll/testdata/generate-golden.cjs
 go test ./services/payroll/...
 ```
 
+## The infrastructure
+
+The application reads its infrastructure from the environment, the way the framework expects:
+
+| Part | Where it lives | Setting |
+| --- | --- | --- |
+| The database | PostgreSQL | `DATABASE_URL` |
+| The sessions | The database | `SESSION_DRIVER=database` |
+| The cache | Redis, in the database `REDIS_CACHE_DB` | `CACHE_STORE=redis` |
+| The queues | Redis, in the database `REDIS_QUEUES_DB` | `QUEUE_CONNECTION=redis`, `REDIS_QUEUE_CONNECTION=queues` |
+| The documents | The object storage of the deployment, or the local disk | `AWS_*`, `FILESYSTEM_DISK` |
+| The email | The `log` mailer, or Resend | `MAIL_MAILER`, `RESEND_API_KEY` |
+| The traces | OpenTelemetry, over OTLP | `OTEL_*` |
+
+The queues keep a Redis database of their own, so clearing the cache never erases the jobs that wait for a worker. The queues of the application are `default`, `documents`, `mail`, `exports`, and `scheduled`; a worker drains them in that order with `go run . queue:work --queue=documents,mail,exports,scheduled,default`.
+
 ## Authentication
 
 The portal signs users in against the shared account table:

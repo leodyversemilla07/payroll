@@ -70,6 +70,34 @@ func configure(cfg *config.Config, env *config.Env) {
 		connection.WriteURL = postgresURL(connection.WriteURL)
 		cfg.Database.Connections[name] = connection
 	}
+
+	// The queues keep a Redis database of their own, so clearing the cache
+	// never erases the jobs that wait for a worker.
+	cfg.Redis.Connections["queues"] = config.RedisConnection{
+		URL: env.String("REDIS_QUEUES_URL", env.String("REDIS_URL", "redis://127.0.0.1:6379")),
+		DB:  env.Int("REDIS_QUEUES_DB", 2),
+	}
+
+	// The documents of the employer — the payslips and the exports of the
+	// regulators — live in the object storage of the deployment, and the
+	// local disk holds them when the deployment has no object storage.
+	if env.String("AWS_BUCKET", "") == "" {
+		cfg.Filesystems.Disks["documents"] = config.LocalDisk{
+			Root: env.String("FILESYSTEM_DOCUMENTS_PATH", "storage/app/documents"),
+		}
+	} else {
+		cfg.Filesystems.Disks["documents"] = config.S3Disk{
+			Bucket:    env.String("AWS_BUCKET", ""),
+			Region:    env.String("AWS_DEFAULT_REGION", "us-east-1"),
+			Endpoint:  env.String("AWS_ENDPOINT", ""),
+			PathStyle: env.Bool("AWS_USE_PATH_STYLE_ENDPOINT", false),
+			URL:       env.String("AWS_URL", ""),
+			Credentials: config.AWSCredentials{
+				AccessKeyID:     env.String("AWS_ACCESS_KEY_ID", ""),
+				SecretAccessKey: env.String("AWS_SECRET_ACCESS_KEY", ""),
+			},
+		}
+	}
 }
 
 // postgresURL reads the schema of a connection string the way the PostgreSQL
