@@ -17,6 +17,12 @@ This repository is being migrated to the official Laravel for Go application sta
 - Do not let the two schema owners drift: a change to a domain table belongs in `packages/db/prisma/schema.prisma` first, and reaches Laravel Go through the baseline migrations.
 - The framework's own tables (sessions, cache, jobs) belong to Laravel Go.
 
+## The payroll engine
+
+- `packages/payroll-engine` is the oracle of the Go port in `apps/laravel-go/services/payroll`. It has run every payroll the employer ever paid.
+- The Go port reads `services/payroll/testdata/golden.json`, a fixture the generator writes from the TypeScript engine. A change to either engine must regenerate the fixture and keep every amount equal.
+- Money is centavos in an `int64`. No float ever touches an amount.
+
 ## Legacy application
 
 - `apps/web`, `apps/api`, `packages/db`, `packages/payroll-engine`, and `packages/ui` are the legacy Next.js/NestJS/tRPC/Prisma implementation.

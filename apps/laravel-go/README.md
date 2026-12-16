@@ -29,9 +29,34 @@ The portal is then at <http://127.0.0.1:8000>.
 
 The domain schema is still owned by the legacy Prisma stack, so both applications read and write the same tables:
 
-- `models/` maps the existing `"User"`, `"Organization"`, and `"MfaTicket"` tables, keeping their original column names (`db:"passwordHash"`, `db:"organizationId"`, …).
-- The migrations in `database/migrations/` create the framework's own tables (sessions, cache, jobs) and a first slice of the domain baseline. The domain statements are written to be idempotent, so they do nothing on a database Prisma already migrated and build the schema on a fresh or test database.
+- `models/` maps the existing `"User"`, `"Organization"`, `"MfaTicket"`, and domain tables, keeping their original column names (`db:"passwordHash"`, `db:"organizationId"`, …).
+- The migrations in `database/migrations/` create the framework's own tables (sessions, cache, jobs) and the whole domain baseline. The domain statements are written to be idempotent, so they do nothing on a database Prisma already migrated and build the schema on a fresh or test database.
 - When the schema changes hands, the domain statements are replaced with the schema builder's own definitions.
+
+## What the application does today
+
+| Area | Where |
+| --- | --- |
+| Sign-in, MFA, password reset, account lock | `handlers/sessions`, `handlers/mfa`, `handlers/passwords` |
+| Employees, their records, and their leave | `handlers/employees`, `handlers/leaves` |
+| The holiday calendar and the working patterns | `handlers/holidays` |
+| The payroll runs and the payslips | `handlers/payroll` |
+| The notifications of the signed-in user | `handlers/notifications` |
+| The statutory contributions, the withholding tax, the payslip arithmetic, the leave monetization, and the final pay | `services/payroll` |
+
+Every amount is a Philippine centavo held in an `int64`. No float ever touches money.
+
+### The payroll engine
+
+`packages/payroll-engine` of the legacy stack has run every payroll the employer ever paid, so it is the oracle of the Go port. A generator runs the TypeScript engine over the boundaries of every table and writes the results into `services/payroll/testdata/golden.json`; the Go tests read that fixture and compare every amount. The tests fail the moment the two engines disagree by a single centavo.
+
+Regenerate the fixture after a change to either engine:
+
+```bash
+pnpm --filter @workspace/payroll-engine build
+node services/payroll/testdata/generate-golden.cjs
+go test ./services/payroll/...
+```
 
 ## Authentication
 
