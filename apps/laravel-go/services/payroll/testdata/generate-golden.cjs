@@ -67,6 +67,7 @@ const golden = {
     payroll_scenarios: [],
     sil_conversions: [],
     final_pays: [],
+    thirteenth_month: [],
 };
 
 for (const amount of taxableAmounts) {
@@ -781,6 +782,51 @@ for (const scenario of finalPays) {
     }
 
     golden.final_pays.push(entry);
+}
+
+// The 13th-month cases cover the months of service of the calendar year, the
+// actual earnings of the employee, and the tax-exempt ceiling of the
+// release.
+for (const hireDate of ['2019-05-01', '2026-01-01', '2026-06-15', '2026-12-31', '2027-01-01']) {
+    for (const taxYear of [2025, 2026, 2027]) {
+        golden.thirteenth_month.push({
+            kind: 'months_worked',
+            hire_date: hireDate,
+            tax_year: taxYear,
+            months_worked_in_year: engine.calculateMonthsWorkedInYear(hireDate, taxYear),
+        });
+    }
+}
+
+for (const monthlyRate of [0, 1500000, 3000000, 4500000, 12000000]) {
+    for (const monthsWorked of [0, 1, 6, 12]) {
+        for (const actualBasicEarned of [0, 3000000, 36000000, 108000000, 200000000]) {
+            const result = engine.calculateEmployee13thMonth({
+                employeeId: 'employee-1',
+                employeeNumber: 'EMP-0001',
+                fullName: 'Juan Dela Cruz',
+                monthlyBasicRateCents: BigInt(monthlyRate),
+                hireDate: '2020-01-01',
+                monthsWorkedInYear: monthsWorked,
+                unpaidAbsenceDays: 0,
+                actualBasicEarnedCents: BigInt(actualBasicEarned),
+                otherTaxableBonusesCents: 0n,
+            });
+
+            golden.thirteenth_month.push({
+                kind: 'employee',
+                monthly_basic_rate_cents: stringOf(monthlyRate),
+                months_worked_in_year: monthsWorked,
+                actual_basic_earned_cents: stringOf(actualBasicEarned),
+                total_basic_earned_cents: stringOf(result.totalBasicEarnedCents),
+                thirteenth_month_pay_cents: stringOf(result.thirteenthMonthPayCents),
+                tax_exempt_portion_cents: stringOf(result.taxExemptPortionCents),
+                taxable_excess_cents: stringOf(result.taxableExcessCents),
+                is_prorated: result.isProrated,
+                months_worked: result.monthsWorked,
+            });
+        }
+    }
 }
 
 const target = join(__dirname, 'golden.json');

@@ -10,9 +10,15 @@ import AppLayout from '@/layouts/app-layout';
 
 type PayrollNewProps = {
     today: string;
+    thirteenth_month: {
+        tax_year: number;
+        cutoff_start: string;
+        cutoff_end: string;
+        payment_date: string;
+    };
 };
 
-export default function PayrollNew({ today }: PayrollNewProps) {
+export default function PayrollNew({ today, thirteenth_month }: PayrollNewProps) {
     return (
         <>
             <Head title="New payroll run" />
@@ -98,6 +104,68 @@ export default function PayrollNew({ today }: PayrollNewProps) {
                                         <Button type="submit" disabled={processing} data-icon="inline-start">
                                             {processing && <Spinner />}
                                             {processing ? 'Calculating…' : 'Calculate the payroll'}
+                                        </Button>
+                                    </FieldGroup>
+                                )}
+                            </Form>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>13th-month pay</CardTitle>
+                            <CardDescription>
+                                The release of the {thirteenth_month.tax_year} 13th-month pay: a twelfth of the basic
+                                pay every employee really earned in the year
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Form action="/payroll/runs/thirteenth-month" method="post">
+                                {({ errors, processing }) => (
+                                    <FieldGroup>
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Field data-invalid={Boolean(errors.cutoff_start)}>
+                                                <FieldLabel htmlFor="thirteenth_cutoff_start">First day</FieldLabel>
+                                                <Input
+                                                    id="thirteenth_cutoff_start"
+                                                    name="cutoff_start"
+                                                    type="date"
+                                                    defaultValue={thirteenth_month.cutoff_start}
+                                                    required
+                                                    aria-invalid={Boolean(errors.cutoff_start)}
+                                                />
+                                                <FieldError>{errors.cutoff_start}</FieldError>
+                                            </Field>
+
+                                            <Field data-invalid={Boolean(errors.cutoff_end)}>
+                                                <FieldLabel htmlFor="thirteenth_cutoff_end">Last day</FieldLabel>
+                                                <Input
+                                                    id="thirteenth_cutoff_end"
+                                                    name="cutoff_end"
+                                                    type="date"
+                                                    defaultValue={thirteenth_month.cutoff_end}
+                                                    required
+                                                    aria-invalid={Boolean(errors.cutoff_end)}
+                                                />
+                                                <FieldError>{errors.cutoff_end}</FieldError>
+                                            </Field>
+                                        </div>
+
+                                        <Field data-invalid={Boolean(errors.payment_date)}>
+                                            <FieldLabel htmlFor="thirteenth_payment_date">Payment date</FieldLabel>
+                                            <Input
+                                                id="thirteenth_payment_date"
+                                                name="payment_date"
+                                                type="date"
+                                                defaultValue={thirteenth_month.payment_date}
+                                                required
+                                                aria-invalid={Boolean(errors.payment_date)}
+                                            />
+                                            <FieldError>{errors.payment_date}</FieldError>
+                                        </Field>
+
+                                        <Button type="submit" disabled={processing} data-icon="inline-start">
+                                            {processing && <Spinner />}
+                                            {processing ? 'Calculating…' : 'Release the 13th-month pay'}
                                         </Button>
                                     </FieldGroup>
                                 )}

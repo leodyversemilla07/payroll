@@ -5,6 +5,7 @@ import (
 	"os"
 	"strconv"
 	"testing"
+	"time"
 
 	"app/models"
 	"app/services/payroll"
@@ -167,6 +168,21 @@ type golden struct {
 			Remarks                             string `json:"remarks"`
 		} `json:"result"`
 	} `json:"final_pays"`
+
+	ThirteenthMonth []struct {
+		Kind                  string `json:"kind"`
+		HireDate              string `json:"hire_date"`
+		TaxYear               int    `json:"tax_year"`
+		MonthsWorkedInYear    int    `json:"months_worked_in_year"`
+		MonthlyBasicRateCents string `json:"monthly_basic_rate_cents"`
+		ActualBasicEarned     string `json:"actual_basic_earned_cents"`
+		TotalBasicEarnedCents string `json:"total_basic_earned_cents"`
+		ThirteenthMonthCents  string `json:"thirteenth_month_pay_cents"`
+		TaxExemptPortionCents string `json:"tax_exempt_portion_cents"`
+		TaxableExcessCents    string `json:"taxable_excess_cents"`
+		IsProrated            bool   `json:"is_prorated"`
+		MonthsWorked          int    `json:"months_worked"`
+	} `json:"thirteenth_month"`
 }
 
 // loadGolden reads the fixture the legacy engine produced.
@@ -498,5 +514,67 @@ func compare(t *testing.T, scenario, label string, got payroll.Centavos, expecte
 
 	if want := cents(t, expected); got != want {
 		t.Errorf("the scenario %q has %s of %d, expected %d", scenario, label, got, want)
+	}
+}
+
+func TestTheThirteenthMonthMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.ThirteenthMonth) == 0 {
+		t.Fatal("the fixture holds no thirteenth month cases")
+	}
+
+	for _, test := range fixture.ThirteenthMonth {
+		switch test.Kind {
+		case "months_worked":
+			hireDate, err := time.Parse(time.DateOnly, test.HireDate)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			months := payroll.MonthsWorkedInYear(hireDate, test.TaxYear)
+
+			if months != test.MonthsWorkedInYear {
+				t.Errorf("the months of service of %s in %d are %d, expected %d", test.HireDate, test.TaxYear, months, test.MonthsWorkedInYear)
+			}
+		case "employee":
+			actual := cents(t, test.ActualBasicEarned)
+
+			result, err := payroll.CalculateEmployeeThirteenthMonth(payroll.ThirteenthMonthEmployeeInput{
+				MonthlyBasicRateCents:  cents(t, test.MonthlyBasicRateCents),
+				HireDate:               time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC),
+				MonthsWorkedInYear:     test.MonthsWorkedInYear,
+				ActualBasicEarnedCents: &actual,
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if want := cents(t, test.TotalBasicEarnedCents); result.TotalBasicEarnedCents != want {
+				t.Errorf("the basic earnings of %s cents are %d, expected %d", test.ActualBasicEarned, result.TotalBasicEarnedCents, want)
+			}
+
+			if want := cents(t, test.ThirteenthMonthCents); result.ThirteenthMonthPayCents != want {
+				t.Errorf("the thirteenth month of %s cents is %d, expected %d", test.ActualBasicEarned, result.ThirteenthMonthPayCents, want)
+			}
+
+			if want := cents(t, test.TaxExemptPortionCents); result.TaxExemptPortionCents != want {
+				t.Errorf("the tax-exempt portion of %s cents is %d, expected %d", test.ActualBasicEarned, result.TaxExemptPortionCents, want)
+			}
+
+			if want := cents(t, test.TaxableExcessCents); result.TaxableExcessCents != want {
+				t.Errorf("the taxable excess of %s cents is %d, expected %d", test.ActualBasicEarned, result.TaxableExcessCents, want)
+			}
+
+			if result.IsProrated != test.IsProrated {
+				t.Errorf("the proration of %s cents is %t, expected %t", test.ActualBasicEarned, result.IsProrated, test.IsProrated)
+			}
+
+			if result.MonthsWorked != test.MonthsWorked {
+				t.Errorf("the months of %s cents are %d, expected %d", test.ActualBasicEarned, result.MonthsWorked, test.MonthsWorked)
+			}
+		default:
+			t.Errorf("the fixture holds an unknown case %q", test.Kind)
+		}
 	}
 }

@@ -26,4 +26,8 @@ var (
 	// ErrInsufficientPay means the gross pay cannot cover the mandatory
 	// deductions of a period.
 	ErrInsufficientPay = errors.New("payroll: the gross pay cannot cover the mandatory deductions")
+
+	// ErrNegativeBasicEarnings means the basic pay an employee really
+	// earned was negative.
+	ErrNegativeBasicEarnings = errors.New("payroll: the basic earnings of an employee cannot be negative")
 )

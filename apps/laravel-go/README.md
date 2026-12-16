@@ -77,6 +77,15 @@ The payroll staff calculates a run, and another payroll staff member approves it
 - `services.DisburseRun` moves an approved run to the disbursed status. It is the point of no return for a cancellation.
 - `services.CancelRun` removes the run and its payslips and credits the amortization of the loans back. A disbursed run, a later run that builds on it, and a bank transmittal batch that references it block the cancellation. The audit log keeps the whole trail.
 
+### The 13th-month release
+
+The employer releases the 13th-month pay of a calendar year with `services.ExecuteThirteenthMonth`:
+
+- The release pays a twelfth of the basic pay every employee really earned in the year. Only the payslips of the regular cutoffs that were disbursed count, and their absences are not subtracted twice, so a rate change or a partial year is priced on the pay the employee really received.
+- The PHP 90,000 annual bucket of the TRAIN law prices the release: the part that fits under the ceiling is tax-exempt, the overflow is taxable compensation, and the monthly withholding table takes the tax of the overflow. The de minimis excess and the bonuses of the year are counted against the bucket.
+- A release that follows another one of the same year is a true-up: it pays only what is still due, and the prior release must have been disbursed first. A release that repeats a cutoff never pays twice, and a cutoff with another payment date is refused.
+- The release carries no basic pay, no statutory contribution, and no loan amortization: a bonus is not subject to SSS, PhilHealth, or Pag-IBIG.
+
 ### The payroll engine
 
 `packages/payroll-engine` of the legacy stack has run every payroll the employer ever paid, so it is the oracle of the Go port. A generator runs the TypeScript engine over the boundaries of every table and writes the results into `services/payroll/testdata/golden.json`; the Go tests read that fixture and compare every amount. The tests fail the moment the two engines disagree by a single centavo.
