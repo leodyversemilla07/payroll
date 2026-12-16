@@ -7,10 +7,13 @@ import (
 	"go.laravel.com/config"
 )
 
-type Services struct{}
+type Services struct {
+	// Notifications sends the messages the portal shows to its users.
+	Notifications *Notifier
+}
 
 func New(env *config.Env, app *laravel.App) Services {
-	return Services{}
+	return Services{Notifications: NewNotifier()}
 }
 
 func From(ctx context.Context) *Services {

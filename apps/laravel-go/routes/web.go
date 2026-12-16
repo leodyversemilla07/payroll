@@ -9,7 +9,9 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/employees"
 	"app/handlers/mfa"
+	"app/handlers/notifications"
 	"app/handlers/passwords"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
@@ -31,6 +33,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/employees", employees.Index).Name("employees.index")
+		route.Get("/employees/{employee}", employees.Show).Name("employees.show")
+		route.Get("/notifications", notifications.Index).Name("notifications.index")
+		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
+		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")
 		route.Post("/logout", sessions.Destroy).Name("logout")
 	})
 

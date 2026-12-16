@@ -27,6 +27,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">
                                 Dashboard
                             </Link>
+                            <Link href="/employees" className="text-muted-foreground hover:text-foreground">
+                                Employees
+                            </Link>
+                            <Link href="/notifications" className="text-muted-foreground hover:text-foreground">
+                                Notifications
+                            </Link>
                         </nav>
                     </div>
 

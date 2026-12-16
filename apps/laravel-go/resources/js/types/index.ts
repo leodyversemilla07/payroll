@@ -43,3 +43,64 @@ export type SharedProps = {
         abilities?: Abilities;
     };
 };
+
+export type EmployeeSummary = {
+    id: string;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    email: string;
+    employment_type: string;
+    employment_status: string;
+    department_name: string | null;
+    branch_name: string | null;
+};
+
+export type Employee = {
+    id: string;
+    organization_id: string;
+    branch_id: string;
+    department_id: string;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    suffix: string | null;
+    date_of_birth: string;
+    gender: string;
+    civil_status: string;
+    email: string;
+    contact_number: string;
+    residential_address: string;
+    tin: string;
+    sss_no: string;
+    philhealth_no: string;
+    pagibig_no: string;
+    hire_date: string;
+    regularization_date: string | null;
+    resignation_date: string | null;
+    employment_type: string;
+    employment_status: string;
+    role: Role;
+    pay_basis: string;
+    bank_name: string;
+    bank_account_number: string;
+    bank_account_name: string;
+    is_managerial: boolean;
+    work_schedule_id: string | null;
+};
+
+export type Notification = {
+    id: string;
+    organization_id: string;
+    user_id: string;
+    type: string;
+    title: string;
+    body: string;
+    entity_type: string | null;
+    entity_id: string | null;
+    is_read: boolean;
+    read_at: string | null;
+    created_at: string;
+};
