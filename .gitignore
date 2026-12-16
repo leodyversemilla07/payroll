@@ -39,7 +39,7 @@ yarn-error.log*
 .pnpm-debug.log*
 pi-durable-scratch/
 scratch/
-.agents/
+/.agents/
 .pi/
 skills-lock.json
 
@@ -63,4 +63,4 @@ apps/web/CLAUDE.md
 recordings/
 
 # Local object-storage fallback (StorageService writes here when S3 is unset)
-storage/
+/storage/

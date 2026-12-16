@@ -73,6 +73,71 @@ jobs:
       - name: Verify the migrated schema matches prisma/schema.prisma
         run: pnpm db:verify:schema
 
+  laravel-go:
+    name: Laravel Go foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: payroll_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:password@localhost:5432/payroll_test?schema=public
+
+    defaults:
+      run:
+        working-directory: apps/laravel-go
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/laravel-go/go.mod
+          cache: true
+          cache-dependency-path: apps/laravel-go/go.sum
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 12.7.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format and vet Go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+
+      - name: Test Laravel Go
+        run: go test ./...
+
+      - name: Typecheck frontend
+        run: pnpm types:check
+
+      - name: Check frontend
+        run: pnpm check
+
+      - name: Build frontend
+        run: pnpm build
+
   verify:
     needs: migrations
     runs-on: ubuntu-latest

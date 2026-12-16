@@ -1,3 +1,5 @@
+import bcrypt from 'bcryptjs';
+
 import {
   hashDocumentPassword,
   hashPassword,
@@ -21,6 +23,16 @@ describe('password hashing', () => {
   it('rejects short passwords when provisioning users', async () => {
     await expect(hashPassword('too-short')).rejects.toThrow(
       'Password must contain at least 12 characters',
+    );
+  });
+
+  it('verifies the bcrypt hashes the new portal writes', async () => {
+    const password = 'correct horse battery staple';
+    const hash = await bcrypt.hash(password, 4);
+
+    await expect(verifyPassword(password, hash)).resolves.toBe(true);
+    await expect(verifyPassword('incorrect password', hash)).resolves.toBe(
+      false,
     );
   });
 

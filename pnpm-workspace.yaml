@@ -14,3 +14,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+
+minimumReleaseAgeExclude:
+  - tw-animate-css@1.5.0

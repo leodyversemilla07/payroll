@@ -36,6 +36,7 @@
     "@trpc/server": "^11.19.0",
     "@workspace/db": "workspace:*",
     "@workspace/payroll-engine": "workspace:*",
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "jszip": "^3.10.2",
     "nodemailer": "^10.1.0",

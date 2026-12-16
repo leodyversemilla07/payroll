@@ -3,6 +3,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto';
+import bcrypt from 'bcryptjs';
 
 const KEY_LENGTH = 64;
 const COST = 16_384;
@@ -56,6 +57,17 @@ export async function verifyPassword(
   password: string,
   encodedHash: string,
 ): Promise<boolean> {
+  // The portal now signs users in with Laravel Go, which stores bcrypt
+  // hashes. Both formats verify here, so an account keeps working in either
+  // application while the migration runs.
+  if (encodedHash.startsWith('$2')) {
+    try {
+      return await bcrypt.compare(password, encodedHash);
+    } catch {
+      return false;
+    }
+  }
+
   const [
     algorithm,
     version,

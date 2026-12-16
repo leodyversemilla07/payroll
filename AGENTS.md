@@ -1,5 +1,41 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Payroll Application
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+This repository is being migrated to the official Laravel for Go application stack. The migration target is a standard Laravel Go application using Inertia, React, and the official `shadcn/laravel-starter-kits/go-react` starter.
+
+## Laravel Go is the canonical target
+
+- Treat `apps/laravel-go` as the canonical application during the strangler-migration phase.
+- Follow its `AGENTS.md` and the bundled `.agents/skills/` for all Laravel Go work.
+- Consult the exact documentation bundled with the installed `go.laravel.com` version before using a framework API. Never infer Laravel Go APIs from Laravel PHP.
+- Follow the official application structure: resource-oriented `handlers/`, `models/`, `actions/`, `jobs/`, `workflows/`, `events/`, `listeners/`, framework migrations, policies, and Inertia pages.
+- Do not introduce custom repository/use-case layers or parallel framework conventions.
+- Keep the shadcn starter's UI SDK components and theme as the frontend baseline. Add components through the shadcn CLI and review the generated files.
+
+## Schema ownership during the migration
+
+- Prisma still owns the domain schema. The Laravel Go models map the existing tables and columns, and the domain statements in its migrations are idempotent, so they do nothing on a database Prisma already migrated.
+- Do not let the two schema owners drift: a change to a domain table belongs in `packages/db/prisma/schema.prisma` first, and reaches Laravel Go through the baseline migrations.
+- The framework's own tables (sessions, cache, jobs) belong to Laravel Go.
+
+## Legacy application
+
+- `apps/web`, `apps/api`, `packages/db`, `packages/payroll-engine`, and `packages/ui` are the legacy Next.js/NestJS/tRPC/Prisma implementation.
+- Keep the legacy application working while domains are migrated incrementally.
+- Do not add new features to the legacy implementation unless required for parity or rollback.
+- When changing legacy Next.js code, read the relevant guide in `node_modules/next/dist/docs/` first. Next.js 16 has breaking changes and its APIs must not be assumed from earlier versions.
+
+## Verification
+
+Use the official Laravel Go checks for the new application:
+
+```bash
+cd apps/laravel-go
+go test ./...
+go vet ./...
+gofmt -w .
+pnpm types:check
+pnpm check
+pnpm build
+```
+
+Preserve the legacy repository checks until the legacy stack is removed.

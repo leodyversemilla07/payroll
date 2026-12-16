@@ -14,6 +14,7 @@
       "!!**/.next",
       "!!**/.turbo",
       "!!**/coverage",
+      "!!apps/laravel-go",
       "!!pnpm-lock.yaml",
       "!!packages/db/prisma/migrations",
       "!!packages/ui/src/components/calendar.tsx",

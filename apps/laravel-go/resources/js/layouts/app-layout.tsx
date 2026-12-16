@@ -1,0 +1,64 @@
+import { Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import type { SharedProps } from '@/types';
+
+type AppLayoutProps = {
+    children: ReactNode;
+};
+
+export default function AppLayout({ children }: AppLayoutProps) {
+    const { auth } = usePage<SharedProps>().props;
+    const user = auth.user;
+
+    return (
+        <div className="min-h-screen bg-muted/30">
+            <header className="border-b bg-background">
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+                    <div className="flex items-center gap-6">
+                        <Link href="/dashboard" className="font-semibold tracking-tight text-primary">
+                            Payroll
+                        </Link>
+                        <nav aria-label="Primary navigation" className="flex items-center gap-4 text-sm">
+                            <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">
+                                Dashboard
+                            </Link>
+                        </nav>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        {user && (
+                            <div className="hidden items-center gap-2 sm:flex">
+                                <Avatar className="size-8">
+                                    <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                                </Avatar>
+                                <div className="leading-tight">
+                                    <p className="text-sm font-medium">{user.name}</p>
+                                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                                </div>
+                                <Badge variant="outline">{user.role.replaceAll('_', ' ')}</Badge>
+                            </div>
+                        )}
+
+                        <Separator orientation="vertical" className="hidden h-6 sm:block" />
+
+                        <Link
+                            href="/logout"
+                            method="post"
+                            as="button"
+                            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                        >
+                            Log out
+                        </Link>
+                    </div>
+                </div>
+            </header>
+
+            <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        </div>
+    );
+}

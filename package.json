@@ -21,7 +21,13 @@
     "test:e2e": "pnpm --filter @workspace/api test:e2e",
     "test:smoke": "pnpm build && pnpm --filter @workspace/api test:smoke",
     "typecheck": "turbo typecheck",
-    "record:showcase": "node scripts/record-showcase.mjs"
+    "record:showcase": "node scripts/record-showcase.mjs",
+    "laravel:dev": "pnpm --dir apps/laravel-go dev",
+    "laravel:build": "pnpm --dir apps/laravel-go build",
+    "laravel:check": "pnpm --dir apps/laravel-go check",
+    "laravel:typecheck": "pnpm --dir apps/laravel-go types:check",
+    "laravel:test": "pnpm --dir apps/laravel-go test",
+    "laravel:vet": "pnpm --dir apps/laravel-go vet"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
