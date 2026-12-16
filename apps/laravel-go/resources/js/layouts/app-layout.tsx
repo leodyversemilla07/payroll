@@ -39,6 +39,14 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             <Link href="/leaves/pending" className="text-muted-foreground hover:text-foreground">
                                 Leave requests
                             </Link>
+                            <Link href="/payroll/payslips" className="text-muted-foreground hover:text-foreground">
+                                My payslips
+                            </Link>
+                            {auth.abilities?.is_staff && (
+                                <Link href="/payroll/runs" className="text-muted-foreground hover:text-foreground">
+                                    Payroll runs
+                                </Link>
+                            )}
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">
                                 Notifications
                             </Link>

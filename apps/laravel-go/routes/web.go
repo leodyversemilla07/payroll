@@ -15,6 +15,7 @@ import (
 	"app/handlers/mfa"
 	"app/handlers/notifications"
 	"app/handlers/passwords"
+	"app/handlers/payroll"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
 )
@@ -43,6 +44,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/leaves/balances", leaves.Balances).Name("leaves.balances")
 		route.Get("/leaves/requests", leaves.Requests).Name("leaves.requests")
 		route.Get("/leaves/pending", leaves.Pending).Name("leaves.pending")
+		route.Get("/payroll/runs", payroll.Runs).Name("payroll.runs")
+		route.Get("/payroll/runs/{run}", payroll.Show).Name("payroll.run")
+		route.Get("/payroll/payslips", payroll.Payslips).Name("payroll.payslips")
+		route.Get("/payroll/payslips/{payslip}", payroll.PayslipShow).Name("payroll.payslip")
 		route.Get("/notifications", notifications.Index).Name("notifications.index")
 		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
 		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")

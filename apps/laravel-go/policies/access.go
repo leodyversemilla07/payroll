@@ -52,6 +52,14 @@ func ApproveLeaves() auth.Ability[models.User] {
 	}
 }
 
+// ViewPayrollRuns allows the roles that may read the payroll runs and the
+// payslips of the organization.
+func ViewPayrollRuns() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.PayrollRoles))
+	}
+}
+
 // ViewEmployeeRecords allows the roles that may read employee records.
 func ViewEmployeeRecords() auth.Ability[models.User] {
 	return func(_ context.Context, user *models.User) error {

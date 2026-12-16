@@ -172,3 +172,67 @@ export type PendingLeaveRequest = {
     last_name: string;
     department_name: string | null;
 };
+
+export type PayrollRun = {
+    id: string;
+    cutoff_sequence: string;
+    cutoff_start_date: string;
+    cutoff_end_date: string;
+    payment_date: string;
+    status: string;
+    total_gross_cents: number;
+    total_deductions_cents: number;
+    total_net_cents: number;
+    total_employer_cost_cents: number;
+    payslip_count: number;
+};
+
+export type PayrollPayslip = {
+    id: string;
+    employee_id: string;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    basic_pay_cents: number;
+    gross_pay_cents: number;
+    total_deductions_cents: number;
+    net_pay_cents: number;
+};
+
+export type MyPayslip = {
+    id: string;
+    payroll_run_id: string;
+    basic_pay_cents: number;
+    gross_pay_cents: number;
+    total_deductions_cents: number;
+    net_pay_cents: number;
+    cutoff_sequence: string;
+    cutoff_start_date: string;
+    cutoff_end_date: string;
+    payment_date: string;
+    status: string;
+};
+
+export type PayslipDetail = MyPayslip & {
+    paid_leave_pay_cents: number;
+    overtime_pay_cents: number;
+    night_diff_pay_cents: number;
+    holiday_pay_cents: number;
+    rest_day_pay_cents: number;
+    taxable_allowances_cents: number;
+    non_taxable_allowances_cents: number;
+    tardiness_deduction_cents: number;
+    undertime_deduction_cents: number;
+    absence_deduction_cents: number;
+    sss_employee_cents: number;
+    sss_wisp_employee_cents: number;
+    philhealth_employee_cents: number;
+    pagibig_employee_cents: number;
+    withholding_tax_cents: number;
+    loan_deductions_cents: number;
+    other_deductions_cents: number;
+    thirteenth_month_accrual_cents: number;
+    de_minimis_excess_cents: number;
+    bonus_paid_cents: number;
+};
