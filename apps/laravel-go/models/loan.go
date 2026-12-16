@@ -42,7 +42,7 @@ type EmployeeLoan struct {
 	BalanceCents      int64      `json:"balance_cents" db:"balanceCents"`
 	StartDate         time.Time  `json:"start_date" db:"startDate"`
 	EndDate           *time.Time `json:"end_date,omitempty" db:"endDate"`
-	IsActive          bool       `json:"is_active" db:"isActive,default"`
+	IsActive          bool       `json:"is_active" db:"isActive"`
 	CreatedAt         time.Time  `json:"created_at" db:"createdAt"`
 	UpdatedAt         time.Time  `json:"updated_at" db:"updatedAt"`
 

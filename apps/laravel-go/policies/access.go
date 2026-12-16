@@ -60,6 +60,36 @@ func ViewPayrollRuns() auth.Ability[models.User] {
 	}
 }
 
+// ViewLoans allows the roles that may read the loans of the organization.
+func ViewLoans() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.PayrollRoles))
+	}
+}
+
+// ViewLoan allows reading the loans of an employee.
+//
+// An employee reads their own loans, and the payroll staff read the loans of
+// the whole organization. A loan of another organization is hidden, so the
+// tenant boundary never reveals whether it exists.
+func ViewLoan(employee *models.Employee) auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		if employee.OrganizationID != user.OrganizationID {
+			return auth.DenyAsNotFound()
+		}
+
+		if user.EmployeeID != nil && *user.EmployeeID == employee.ID {
+			return nil
+		}
+
+		if user.Role.IsIn(models.PayrollRoles) {
+			return nil
+		}
+
+		return auth.DenyAsNotFound()
+	}
+}
+
 // ViewEmployeeRecords allows the roles that may read employee records.
 func ViewEmployeeRecords() auth.Ability[models.User] {
 	return func(_ context.Context, user *models.User) error {

@@ -42,10 +42,18 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             <Link href="/payroll/payslips" className="text-muted-foreground hover:text-foreground">
                                 My payslips
                             </Link>
+                            <Link href="/loans/mine" className="text-muted-foreground hover:text-foreground">
+                                My loans
+                            </Link>
                             {auth.abilities?.is_staff && (
-                                <Link href="/payroll/runs" className="text-muted-foreground hover:text-foreground">
-                                    Payroll runs
-                                </Link>
+                                <>
+                                    <Link href="/payroll/runs" className="text-muted-foreground hover:text-foreground">
+                                        Payroll runs
+                                    </Link>
+                                    <Link href="/loans" className="text-muted-foreground hover:text-foreground">
+                                        Loans
+                                    </Link>
+                                </>
                             )}
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">
                                 Notifications

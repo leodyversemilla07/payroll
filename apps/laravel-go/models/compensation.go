@@ -91,7 +91,7 @@ type EmployeeAllowance struct {
 	DeMinimisCategory *DeMinimisCategory `json:"de_minimis_category,omitempty" db:"deMinimisCategory"`
 	AmountCents       int64              `json:"amount_cents" db:"amountCents"`
 	Frequency         string             `json:"frequency" db:"frequency"`
-	IsActive          bool               `json:"is_active" db:"isActive,default"`
+	IsActive          bool               `json:"is_active" db:"isActive"`
 	CreatedAt         time.Time          `json:"created_at" db:"createdAt"`
 	UpdatedAt         time.Time          `json:"updated_at" db:"updatedAt"`
 

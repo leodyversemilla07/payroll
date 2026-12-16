@@ -82,7 +82,7 @@ type LeavePolicy struct {
 	CarryoverPolicy     CarryoverPolicy  `json:"carryover_policy" db:"carryoverPolicy,default"`
 	MaxCarryoverDays    *numeric.Decimal `json:"max_carryover_days,omitempty" db:"maxCarryoverDays"`
 	EligibleAfterMonths int              `json:"eligible_after_months" db:"eligibleAfterMonths,default"`
-	IsActive            bool             `json:"is_active" db:"isActive,default"`
+	IsActive            bool             `json:"is_active" db:"isActive"`
 	CreatedByID         *string          `json:"created_by_id,omitempty" db:"createdById"`
 	CreatedAt           time.Time        `json:"created_at" db:"createdAt"`
 	UpdatedAt           time.Time        `json:"updated_at" db:"updatedAt"`
@@ -157,7 +157,7 @@ type LeaveRequest struct {
 	EndDate             date.Date           `json:"end_date" db:"endDate"`
 	DaysCount           numeric.Decimal     `json:"days_count" db:"daysCount"`
 	PartialDate         *date.Date          `json:"partial_date,omitempty" db:"partialDate"`
-	IsPaid              bool                `json:"is_paid" db:"isPaid,default"`
+	IsPaid              bool                `json:"is_paid" db:"isPaid"`
 	Reason              string              `json:"reason" db:"reason"`
 	Status              LeaveRequestStatus  `json:"status" db:"status,default"`
 	ApprovedByID        *string             `json:"approved_by_id,omitempty" db:"approvedById"`

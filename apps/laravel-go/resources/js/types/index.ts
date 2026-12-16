@@ -236,3 +236,44 @@ export type PayslipDetail = MyPayslip & {
     de_minimis_excess_cents: number;
     bonus_paid_cents: number;
 };
+
+export type Loan = {
+    id: string;
+    employee_id: string;
+    loan_type: string;
+    reference_number: string | null;
+    principal_cents: number;
+    total_amount_cents: number;
+    amortization_cents: number;
+    balance_cents: number;
+    start_date: string;
+    end_date: string | null;
+    is_active: boolean;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    department_name: string | null;
+    payment_count: number;
+};
+
+export type MyLoan = {
+    id: string;
+    employee_id: string;
+    loan_type: string;
+    reference_number: string | null;
+    principal_cents: number;
+    total_amount_cents: number;
+    amortization_cents: number;
+    balance_cents: number;
+    start_date: string;
+    end_date: string | null;
+    is_active: boolean;
+};
+
+export type LoanPayment = {
+    id: string;
+    amount_paid_cents: number;
+    balance_after_cents: number;
+    payment_date: string;
+};
