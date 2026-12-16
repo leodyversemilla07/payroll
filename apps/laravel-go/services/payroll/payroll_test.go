@@ -1,0 +1,464 @@
+package payroll_test
+
+import (
+	"encoding/json"
+	"os"
+	"strconv"
+	"testing"
+
+	"app/models"
+	"app/services/payroll"
+)
+
+// golden is the result of the legacy TypeScript engine, which has run every
+// payroll of the employer so far. The Go implementation must agree with it
+// amount for amount.
+type golden struct {
+	GeneratedFrom string `json:"generated_from"`
+
+	WithholdingTax []struct {
+		TaxableCompensationCents string `json:"taxable_compensation_cents"`
+		IsSemiMonthly            bool   `json:"is_semi_monthly"`
+		IsMinimumWageEarner      bool   `json:"is_minimum_wage_earner"`
+		TaxCents                 string `json:"tax_cents"`
+	} `json:"withholding_tax"`
+
+	AnnualTax []struct {
+		TotalAnnualTaxableCents string `json:"total_annual_taxable_cents"`
+		TotalTaxWithheldCents   string `json:"total_tax_withheld_cents"`
+		TotalAnnualTaxDueCents  string `json:"total_annual_tax_due_cents"`
+		TaxAdjustmentCents      string `json:"tax_adjustment_cents"`
+	} `json:"annual_tax"`
+
+	TaxReconciliation []struct {
+		AnnualAdjustmentCents    string `json:"annual_adjustment_cents"`
+		SettledAdjustmentCents   string `json:"settled_adjustment_cents"`
+		HasRecordedSettlement    bool   `json:"has_recorded_settlement"`
+		RemainingDifferenceCents string `json:"remaining_difference_cents"`
+		IsSettled                bool   `json:"is_settled"`
+		ReconciliationStatus     string `json:"reconciliation_status"`
+	} `json:"tax_reconciliation"`
+
+	SSS []struct {
+		MonthlySalaryCents string `json:"monthly_salary_cents"`
+		EmployeeShareCents string `json:"employee_share_cents"`
+		EmployerShareCents string `json:"employer_share_cents"`
+		ECShareCents       string `json:"ec_share_cents"`
+		WispEmployeeCents  string `json:"wisp_employee_cents"`
+		WispEmployerCents  string `json:"wisp_employer_cents"`
+		TotalCents         string `json:"total_cents"`
+	} `json:"sss"`
+
+	Philhealth []struct {
+		MonthlySalaryCents string `json:"monthly_salary_cents"`
+		EmployeeShareCents string `json:"employee_share_cents"`
+		EmployerShareCents string `json:"employer_share_cents"`
+		TotalCents         string `json:"total_cents"`
+	} `json:"philhealth"`
+
+	Pagibig []struct {
+		MonthlySalaryCents      string `json:"monthly_salary_cents"`
+		CustomEmployeeDeduction string `json:"custom_employee_deduction_cents"`
+		EmployeeShareCents      string `json:"employee_share_cents"`
+		EmployerShareCents      string `json:"employer_share_cents"`
+		TotalCents              string `json:"total_cents"`
+	} `json:"pagibig"`
+
+	Allowances []struct {
+		Allowances []struct {
+			AmountCents       string  `json:"amount_cents"`
+			IsTaxable         bool    `json:"is_taxable"`
+			DeMinimisCategory *string `json:"de_minimis_category"`
+		} `json:"allowances"`
+		IsSemiMonthly               bool   `json:"is_semi_monthly"`
+		TaxableAllowancesCents      string `json:"taxable_allowances_cents"`
+		NonTaxableAllowancesCents   string `json:"non_taxable_allowances_cents"`
+		DeMinimisExcessTaxableCents string `json:"de_minimis_excess_taxable_cents"`
+	} `json:"allowances"`
+
+	Money []struct {
+		Cents   string `json:"cents"`
+		Pesos   string `json:"pesos"`
+		Grouped string `json:"grouped"`
+	} `json:"money"`
+
+	PayrollScenarios []struct {
+		Name   string `json:"name"`
+		Error  string `json:"error"`
+		Result *struct {
+			DailyRateCents              string `json:"daily_rate_cents"`
+			HourlyRateCents             string `json:"hourly_rate_cents"`
+			MinuteRateCents             string `json:"minute_rate_cents"`
+			BasicPayForPeriodCents      string `json:"basic_pay_for_period_cents"`
+			PaidLeavePayCents           string `json:"paid_leave_pay_cents"`
+			TardinessDeductionCents     string `json:"tardiness_deduction_cents"`
+			UndertimeDeductionCents     string `json:"undertime_deduction_cents"`
+			AbsenceDeductionCents       string `json:"absence_deduction_cents"`
+			NetBasicPayCents            string `json:"net_basic_pay_cents"`
+			OvertimePayCents            string `json:"overtime_pay_cents"`
+			NightDiffPayCents           string `json:"night_diff_pay_cents"`
+			HolidayPayCents             string `json:"holiday_pay_cents"`
+			RestDayPayCents             string `json:"rest_day_pay_cents"`
+			TotalPremiumPayCents        string `json:"total_premium_pay_cents"`
+			TaxableAllowancesCents      string `json:"taxable_allowances_cents"`
+			NonTaxableAllowancesCents   string `json:"non_taxable_allowances_cents"`
+			DeMinimisExcessTaxableCents string `json:"de_minimis_excess_taxable_cents"`
+			YTDOtherBenefitsTotalCents  string `json:"ytd_other_benefits_total_cents"`
+			GrossPayCents               string `json:"gross_pay_cents"`
+			SSSEmployeeCents            string `json:"sss_employee_cents"`
+			SSSEmployerCents            string `json:"sss_employer_cents"`
+			SSSTotalCents               string `json:"sss_total_cents"`
+			PhilhealthEmployeeCents     string `json:"philhealth_employee_cents"`
+			PhilhealthEmployerCents     string `json:"philhealth_employer_cents"`
+			PhilhealthTotalCents        string `json:"philhealth_total_cents"`
+			PagibigEmployeeCents        string `json:"pagibig_employee_cents"`
+			PagibigEmployerCents        string `json:"pagibig_employer_cents"`
+			PagibigTotalCents           string `json:"pagibig_total_cents"`
+			TotalStatutoryEmployeeCents string `json:"total_statutory_employee_cents"`
+			TotalStatutoryEmployerCents string `json:"total_statutory_employer_cents"`
+			TaxableIncomeCents          string `json:"taxable_income_cents"`
+			WithholdingTaxCents         string `json:"withholding_tax_cents"`
+			AppliedLoanDeductions       []struct {
+				LoanID      string `json:"loan_id"`
+				AmountCents string `json:"amount_cents"`
+			} `json:"applied_loan_deductions"`
+			LoanDeductionsCents         string `json:"loan_deductions_cents"`
+			OtherDeductionsCents        string `json:"other_deductions_cents"`
+			TotalDeductionsCents        string `json:"total_deductions_cents"`
+			NetPayCents                 string `json:"net_pay_cents"`
+			ThirteenthMonthAccrualCents string `json:"thirteenth_month_accrual_cents"`
+		} `json:"result"`
+	} `json:"payroll_scenarios"`
+}
+
+// loadGolden reads the fixture the legacy engine produced.
+func loadGolden(t *testing.T) golden {
+	t.Helper()
+
+	contents, err := os.ReadFile("testdata/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var fixture golden
+	if err := json.Unmarshal(contents, &fixture); err != nil {
+		t.Fatal(err)
+	}
+
+	return fixture
+}
+
+// cents reads an amount of the fixture.
+func cents(t *testing.T, value string) payroll.Centavos {
+	t.Helper()
+
+	amount, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return payroll.Centavos(amount)
+}
+
+func TestTheWithholdingTaxMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.WithholdingTax) == 0 {
+		t.Fatal("the fixture holds no withholding tax cases")
+	}
+
+	for _, test := range fixture.WithholdingTax {
+		tax := payroll.CalculateWithholdingTax(
+			cents(t, test.TaxableCompensationCents),
+			test.IsSemiMonthly,
+			test.IsMinimumWageEarner,
+		)
+
+		if want := cents(t, test.TaxCents); tax != want {
+			t.Errorf("the tax of %s cents is %d, expected %d", test.TaxableCompensationCents, tax, want)
+		}
+	}
+}
+
+func TestTheAnnualTaxMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.AnnualTax) == 0 {
+		t.Fatal("the fixture holds no annual tax cases")
+	}
+
+	for _, test := range fixture.AnnualTax {
+		adjustment, err := payroll.AnnualizeTax(
+			cents(t, test.TotalAnnualTaxableCents),
+			cents(t, test.TotalTaxWithheldCents),
+			false,
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if want := cents(t, test.TotalAnnualTaxDueCents); adjustment.TotalAnnualTaxDueCents != want {
+			t.Errorf("the annual tax of %s cents is %d, expected %d", test.TotalAnnualTaxableCents, adjustment.TotalAnnualTaxDueCents, want)
+		}
+
+		if want := cents(t, test.TaxAdjustmentCents); adjustment.TaxAdjustmentCents != want {
+			t.Errorf("the adjustment of %s cents is %d, expected %d", test.TotalAnnualTaxableCents, adjustment.TaxAdjustmentCents, want)
+		}
+	}
+}
+
+func TestTheTaxReconciliationMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.TaxReconciliation) == 0 {
+		t.Fatal("the fixture holds no reconciliation cases")
+	}
+
+	for _, test := range fixture.TaxReconciliation {
+		reconciliation := payroll.ReconcileTaxAdjustment(
+			cents(t, test.AnnualAdjustmentCents),
+			cents(t, test.SettledAdjustmentCents),
+			test.HasRecordedSettlement,
+		)
+
+		if want := cents(t, test.RemainingDifferenceCents); reconciliation.RemainingDifferenceCents != want {
+			t.Errorf("the remaining difference is %d, expected %d", reconciliation.RemainingDifferenceCents, want)
+		}
+
+		if reconciliation.IsSettled != test.IsSettled {
+			t.Errorf("the reconciliation is settled %t, expected %t", reconciliation.IsSettled, test.IsSettled)
+		}
+
+		if string(reconciliation.ReconciliationStatus) != test.ReconciliationStatus {
+			t.Errorf("the status is %q, expected %q", reconciliation.ReconciliationStatus, test.ReconciliationStatus)
+		}
+	}
+}
+
+func TestTheSSSContributionMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.SSS) == 0 {
+		t.Fatal("the fixture holds no SSS cases")
+	}
+
+	for _, test := range fixture.SSS {
+		contribution := payroll.CalculateSSSContribution(cents(t, test.MonthlySalaryCents))
+
+		assertContribution(t, test.MonthlySalaryCents, contribution,
+			test.EmployeeShareCents, test.EmployerShareCents, test.TotalCents)
+
+		if want := cents(t, test.ECShareCents); contribution.ECShareCents != want {
+			t.Errorf("the employees' compensation of %s cents is %d, expected %d", test.MonthlySalaryCents, contribution.ECShareCents, want)
+		}
+
+		if want := cents(t, test.WispEmployeeCents); contribution.WispEmployeeCents != want {
+			t.Errorf("the provident fund of the employee of %s cents is %d, expected %d", test.MonthlySalaryCents, contribution.WispEmployeeCents, want)
+		}
+
+		if want := cents(t, test.WispEmployerCents); contribution.WispEmployerCents != want {
+			t.Errorf("the provident fund of the employer of %s cents is %d, expected %d", test.MonthlySalaryCents, contribution.WispEmployerCents, want)
+		}
+	}
+}
+
+func TestThePhilhealthContributionMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Philhealth) == 0 {
+		t.Fatal("the fixture holds no PhilHealth cases")
+	}
+
+	for _, test := range fixture.Philhealth {
+		contribution := payroll.CalculatePhilhealthContribution(cents(t, test.MonthlySalaryCents))
+
+		assertContribution(t, test.MonthlySalaryCents, contribution,
+			test.EmployeeShareCents, test.EmployerShareCents, test.TotalCents)
+	}
+}
+
+func TestThePagibigContributionMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Pagibig) == 0 {
+		t.Fatal("the fixture holds no Pag-IBIG cases")
+	}
+
+	for _, test := range fixture.Pagibig {
+		contribution := payroll.CalculatePagibigContribution(
+			cents(t, test.MonthlySalaryCents),
+			cents(t, test.CustomEmployeeDeduction),
+		)
+
+		assertContribution(t, test.MonthlySalaryCents, contribution,
+			test.EmployeeShareCents, test.EmployerShareCents, test.TotalCents)
+	}
+}
+
+func TestTheAllowanceTreatmentMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Allowances) == 0 {
+		t.Fatal("the fixture holds no allowance cases")
+	}
+
+	for _, test := range fixture.Allowances {
+		allowances := make([]payroll.AllowanceInput, 0, len(test.Allowances))
+		for _, allowance := range test.Allowances {
+			input := payroll.AllowanceInput{
+				AmountCents: cents(t, allowance.AmountCents),
+				IsTaxable:   allowance.IsTaxable,
+			}
+
+			if allowance.DeMinimisCategory != nil {
+				input.DeMinimisCategory = models.DeMinimisCategory(*allowance.DeMinimisCategory)
+			}
+
+			allowances = append(allowances, input)
+		}
+
+		evaluation := payroll.EvaluateAllowances(allowances, test.IsSemiMonthly)
+
+		if want := cents(t, test.TaxableAllowancesCents); evaluation.TaxableAllowancesCents != want {
+			t.Errorf("the taxable allowances are %d, expected %d", evaluation.TaxableAllowancesCents, want)
+		}
+
+		if want := cents(t, test.NonTaxableAllowancesCents); evaluation.NonTaxableAllowancesCents != want {
+			t.Errorf("the non-taxable allowances are %d, expected %d", evaluation.NonTaxableAllowancesCents, want)
+		}
+
+		if want := cents(t, test.DeMinimisExcessTaxableCents); evaluation.DeMinimisExcessTaxableCents != want {
+			t.Errorf("the excess is %d, expected %d", evaluation.DeMinimisExcessTaxableCents, want)
+		}
+	}
+}
+
+func TestTheMoneyFormattingMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Money) == 0 {
+		t.Fatal("the fixture holds no money cases")
+	}
+
+	for _, test := range fixture.Money {
+		amount := cents(t, test.Cents)
+
+		if pesos := payroll.FormatCentavosToPesos(amount); pesos != test.Pesos {
+			t.Errorf("the amount of %s cents is %q, expected %q", test.Cents, pesos, test.Pesos)
+		}
+
+		if grouped := payroll.FormatCentavosGrouped(amount); grouped != test.Grouped {
+			t.Errorf("the grouped amount of %s cents is %q, expected %q", test.Cents, grouped, test.Grouped)
+		}
+	}
+}
+
+// assertContribution compares the shares of a contribution with the fixture.
+func assertContribution(t *testing.T, salary string, contribution payroll.StatutoryContribution, employee, employer, total string) {
+	t.Helper()
+
+	if want := cents(t, employee); contribution.EmployeeShareCents != want {
+		t.Errorf("the employee share of %s cents is %d, expected %d", salary, contribution.EmployeeShareCents, want)
+	}
+
+	if want := cents(t, employer); contribution.EmployerShareCents != want {
+		t.Errorf("the employer share of %s cents is %d, expected %d", salary, contribution.EmployerShareCents, want)
+	}
+
+	if want := cents(t, total); contribution.TotalCents != want {
+		t.Errorf("the total of %s cents is %d, expected %d", salary, contribution.TotalCents, want)
+	}
+}
+
+func TestThePayrollCalculationMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.PayrollScenarios) == 0 {
+		t.Fatal("the fixture holds no payroll scenarios")
+	}
+
+	for _, scenario := range fixture.PayrollScenarios {
+		input := scenarioInput(t, scenario.Name)
+
+		result, err := payroll.CalculatePhilippinePayroll(input)
+
+		if scenario.Error != "" {
+			if err == nil {
+				t.Errorf("the scenario %q should have failed", scenario.Name)
+			}
+
+			continue
+		}
+
+		if err != nil {
+			t.Errorf("the scenario %q failed: %v", scenario.Name, err)
+			continue
+		}
+
+		expected := scenario.Result
+		if expected == nil {
+			t.Errorf("the scenario %q holds no result", scenario.Name)
+			continue
+		}
+
+		compare(t, scenario.Name, "the daily rate", result.DailyRateCents, expected.DailyRateCents)
+		compare(t, scenario.Name, "the hourly rate", result.HourlyRateCents, expected.HourlyRateCents)
+		compare(t, scenario.Name, "the minute rate", result.MinuteRateCents, expected.MinuteRateCents)
+		compare(t, scenario.Name, "the basic pay", result.BasicPayForPeriodCents, expected.BasicPayForPeriodCents)
+		compare(t, scenario.Name, "the leave pay", result.PaidLeavePayCents, expected.PaidLeavePayCents)
+		compare(t, scenario.Name, "the tardiness deduction", result.TardinessDeductionCents, expected.TardinessDeductionCents)
+		compare(t, scenario.Name, "the undertime deduction", result.UndertimeDeductionCents, expected.UndertimeDeductionCents)
+		compare(t, scenario.Name, "the absence deduction", result.AbsenceDeductionCents, expected.AbsenceDeductionCents)
+		compare(t, scenario.Name, "the net basic pay", result.NetBasicPayCents, expected.NetBasicPayCents)
+		compare(t, scenario.Name, "the overtime pay", result.OvertimePayCents, expected.OvertimePayCents)
+		compare(t, scenario.Name, "the night differential", result.NightDiffPayCents, expected.NightDiffPayCents)
+		compare(t, scenario.Name, "the holiday pay", result.HolidayPayCents, expected.HolidayPayCents)
+		compare(t, scenario.Name, "the rest day pay", result.RestDayPayCents, expected.RestDayPayCents)
+		compare(t, scenario.Name, "the premiums", result.TotalPremiumPayCents, expected.TotalPremiumPayCents)
+		compare(t, scenario.Name, "the taxable allowances", result.TaxableAllowancesCents, expected.TaxableAllowancesCents)
+		compare(t, scenario.Name, "the non-taxable allowances", result.NonTaxableAllowancesCents, expected.NonTaxableAllowancesCents)
+		compare(t, scenario.Name, "the de minimis excess", result.DeMinimisExcessTaxableCents, expected.DeMinimisExcessTaxableCents)
+		compare(t, scenario.Name, "the other benefits", result.YTDOtherBenefitsTotalCents, expected.YTDOtherBenefitsTotalCents)
+		compare(t, scenario.Name, "the gross pay", result.GrossPayCents, expected.GrossPayCents)
+		compare(t, scenario.Name, "the employee share of the SSS", result.SSSContribution.EmployeeShareCents, expected.SSSEmployeeCents)
+		compare(t, scenario.Name, "the employer share of the SSS", result.SSSContribution.EmployerShareCents, expected.SSSEmployerCents)
+		compare(t, scenario.Name, "the total of the SSS", result.SSSContribution.TotalCents, expected.SSSTotalCents)
+		compare(t, scenario.Name, "the employee share of the PhilHealth", result.PhilhealthContribution.EmployeeShareCents, expected.PhilhealthEmployeeCents)
+		compare(t, scenario.Name, "the employer share of the PhilHealth", result.PhilhealthContribution.EmployerShareCents, expected.PhilhealthEmployerCents)
+		compare(t, scenario.Name, "the total of the PhilHealth", result.PhilhealthContribution.TotalCents, expected.PhilhealthTotalCents)
+		compare(t, scenario.Name, "the employee share of the Pag-IBIG", result.PagibigContribution.EmployeeShareCents, expected.PagibigEmployeeCents)
+		compare(t, scenario.Name, "the employer share of the Pag-IBIG", result.PagibigContribution.EmployerShareCents, expected.PagibigEmployerCents)
+		compare(t, scenario.Name, "the total of the Pag-IBIG", result.PagibigContribution.TotalCents, expected.PagibigTotalCents)
+		compare(t, scenario.Name, "the statutory deductions", result.TotalStatutoryEmployeeCents, expected.TotalStatutoryEmployeeCents)
+		compare(t, scenario.Name, "the statutory contributions", result.TotalStatutoryEmployerCents, expected.TotalStatutoryEmployerCents)
+		compare(t, scenario.Name, "the taxable income", result.TaxableIncomeCents, expected.TaxableIncomeCents)
+		compare(t, scenario.Name, "the withholding tax", result.WithholdingTaxCents, expected.WithholdingTaxCents)
+		compare(t, scenario.Name, "the loan deductions", result.LoanDeductionsCents, expected.LoanDeductionsCents)
+		compare(t, scenario.Name, "the other deductions", result.OtherDeductionsCents, expected.OtherDeductionsCents)
+		compare(t, scenario.Name, "the total deductions", result.TotalDeductionsCents, expected.TotalDeductionsCents)
+		compare(t, scenario.Name, "the net pay", result.NetPayCents, expected.NetPayCents)
+		compare(t, scenario.Name, "the 13th month accrual", result.ThirteenthMonthAccrualCents, expected.ThirteenthMonthAccrualCents)
+
+		if len(result.AppliedLoanDeductions) != len(expected.AppliedLoanDeductions) {
+			t.Errorf("the scenario %q applied %d loan deductions, expected %d", scenario.Name, len(result.AppliedLoanDeductions), len(expected.AppliedLoanDeductions))
+			continue
+		}
+
+		for index, loan := range result.AppliedLoanDeductions {
+			if loan.LoanID != expected.AppliedLoanDeductions[index].LoanID {
+				t.Errorf("the scenario %q applied the loan %q, expected %q", scenario.Name, loan.LoanID, expected.AppliedLoanDeductions[index].LoanID)
+			}
+
+			compare(t, scenario.Name, "the amount of the loan deduction", loan.AmountCents, expected.AppliedLoanDeductions[index].AmountCents)
+		}
+	}
+}
+
+// compare checks an amount of a scenario against the fixture.
+func compare(t *testing.T, scenario, label string, got payroll.Centavos, expected string) {
+	t.Helper()
+
+	if want := cents(t, expected); got != want {
+		t.Errorf("the scenario %q has %s of %d, expected %d", scenario, label, got, want)
+	}
+}

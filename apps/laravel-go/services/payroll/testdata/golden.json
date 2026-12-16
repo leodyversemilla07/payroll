@@ -1,0 +1,2399 @@
+{
+    "generated_from": "packages/payroll-engine (TypeScript oracle)",
+    "withholding_tax": [
+        {
+            "taxable_compensation_cents": "0",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "0",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "0",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "0",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "99",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "99",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "99",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "99",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041699",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041699",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041699",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041699",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041700",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041700",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041700",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041700",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041701",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041701",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041701",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1041701",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666699",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "93750"
+        },
+        {
+            "taxable_compensation_cents": "1666699",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666699",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666699",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666700",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "93750"
+        },
+        {
+            "taxable_compensation_cents": "1666700",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666700",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666700",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666701",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "93750"
+        },
+        {
+            "taxable_compensation_cents": "1666701",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666701",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1666701",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "427070"
+        },
+        {
+            "taxable_compensation_cents": "3333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "187500"
+        },
+        {
+            "taxable_compensation_cents": "3333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "427070"
+        },
+        {
+            "taxable_compensation_cents": "3333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "187500"
+        },
+        {
+            "taxable_compensation_cents": "3333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "427070"
+        },
+        {
+            "taxable_compensation_cents": "3333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "3333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "187500"
+        },
+        {
+            "taxable_compensation_cents": "3333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1677070"
+        },
+        {
+            "taxable_compensation_cents": "8333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1270830"
+        },
+        {
+            "taxable_compensation_cents": "8333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1677070"
+        },
+        {
+            "taxable_compensation_cents": "8333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1270830"
+        },
+        {
+            "taxable_compensation_cents": "8333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1677070"
+        },
+        {
+            "taxable_compensation_cents": "8333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "8333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "1270830"
+        },
+        {
+            "taxable_compensation_cents": "8333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "9177070"
+        },
+        {
+            "taxable_compensation_cents": "33333299",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "8354160"
+        },
+        {
+            "taxable_compensation_cents": "33333299",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "9177070"
+        },
+        {
+            "taxable_compensation_cents": "33333300",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "8354160"
+        },
+        {
+            "taxable_compensation_cents": "33333300",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "9177070"
+        },
+        {
+            "taxable_compensation_cents": "33333301",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "33333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "8354160"
+        },
+        {
+            "taxable_compensation_cents": "33333301",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100000000",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "32510415"
+        },
+        {
+            "taxable_compensation_cents": "100000000",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "100000000",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "30020835"
+        },
+        {
+            "taxable_compensation_cents": "100000000",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1000000000",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "347510415"
+        },
+        {
+            "taxable_compensation_cents": "1000000000",
+            "is_semi_monthly": true,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        },
+        {
+            "taxable_compensation_cents": "1000000000",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": false,
+            "tax_cents": "345020835"
+        },
+        {
+            "taxable_compensation_cents": "1000000000",
+            "is_semi_monthly": false,
+            "is_minimum_wage_earner": true,
+            "tax_cents": "0"
+        }
+    ],
+    "annual_tax": [
+        {
+            "total_annual_taxable_cents": "0",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "0"
+        },
+        {
+            "total_annual_taxable_cents": "0",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-1000000"
+        },
+        {
+            "total_annual_taxable_cents": "0",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-5000000"
+        },
+        {
+            "total_annual_taxable_cents": "24999999",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "0"
+        },
+        {
+            "total_annual_taxable_cents": "24999999",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-1000000"
+        },
+        {
+            "total_annual_taxable_cents": "24999999",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-5000000"
+        },
+        {
+            "total_annual_taxable_cents": "25000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "0"
+        },
+        {
+            "total_annual_taxable_cents": "25000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-1000000"
+        },
+        {
+            "total_annual_taxable_cents": "25000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-5000000"
+        },
+        {
+            "total_annual_taxable_cents": "25000001",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "0"
+        },
+        {
+            "total_annual_taxable_cents": "25000001",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-1000000"
+        },
+        {
+            "total_annual_taxable_cents": "25000001",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "0",
+            "tax_adjustment_cents": "-5000000"
+        },
+        {
+            "total_annual_taxable_cents": "40000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "2250000"
+        },
+        {
+            "total_annual_taxable_cents": "40000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "1250000"
+        },
+        {
+            "total_annual_taxable_cents": "40000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "-2750000"
+        },
+        {
+            "total_annual_taxable_cents": "40000001",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "2250000"
+        },
+        {
+            "total_annual_taxable_cents": "40000001",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "1250000"
+        },
+        {
+            "total_annual_taxable_cents": "40000001",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "2250000",
+            "tax_adjustment_cents": "-2750000"
+        },
+        {
+            "total_annual_taxable_cents": "80000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "10250000"
+        },
+        {
+            "total_annual_taxable_cents": "80000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "9250000"
+        },
+        {
+            "total_annual_taxable_cents": "80000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "5250000"
+        },
+        {
+            "total_annual_taxable_cents": "80000001",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "10250000"
+        },
+        {
+            "total_annual_taxable_cents": "80000001",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "9250000"
+        },
+        {
+            "total_annual_taxable_cents": "80000001",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "10250000",
+            "tax_adjustment_cents": "5250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "40250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "39250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "35250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000001",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "40250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000001",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "39250000"
+        },
+        {
+            "total_annual_taxable_cents": "200000001",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "40250000",
+            "tax_adjustment_cents": "35250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "220250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "219250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "215250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000001",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "220250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000001",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "219250000"
+        },
+        {
+            "total_annual_taxable_cents": "800000001",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "220250000",
+            "tax_adjustment_cents": "215250000"
+        },
+        {
+            "total_annual_taxable_cents": "2000000000",
+            "total_tax_withheld_cents": "0",
+            "total_annual_tax_due_cents": "640250000",
+            "tax_adjustment_cents": "640250000"
+        },
+        {
+            "total_annual_taxable_cents": "2000000000",
+            "total_tax_withheld_cents": "1000000",
+            "total_annual_tax_due_cents": "640250000",
+            "tax_adjustment_cents": "639250000"
+        },
+        {
+            "total_annual_taxable_cents": "2000000000",
+            "total_tax_withheld_cents": "5000000",
+            "total_annual_tax_due_cents": "640250000",
+            "tax_adjustment_cents": "635250000"
+        }
+    ],
+    "tax_reconciliation": [
+        {
+            "annual_adjustment_cents": "0",
+            "settled_adjustment_cents": "0",
+            "has_recorded_settlement": false,
+            "remaining_difference_cents": "0",
+            "is_settled": false,
+            "reconciliation_status": "BALANCED"
+        },
+        {
+            "annual_adjustment_cents": "0",
+            "settled_adjustment_cents": "0",
+            "has_recorded_settlement": true,
+            "remaining_difference_cents": "0",
+            "is_settled": true,
+            "reconciliation_status": "SETTLED"
+        },
+        {
+            "annual_adjustment_cents": "100",
+            "settled_adjustment_cents": "0",
+            "has_recorded_settlement": false,
+            "remaining_difference_cents": "100",
+            "is_settled": false,
+            "reconciliation_status": "DEFICIENCY_REVIEW"
+        },
+        {
+            "annual_adjustment_cents": "100",
+            "settled_adjustment_cents": "100",
+            "has_recorded_settlement": false,
+            "remaining_difference_cents": "0",
+            "is_settled": false,
+            "reconciliation_status": "BALANCED"
+        },
+        {
+            "annual_adjustment_cents": "100",
+            "settled_adjustment_cents": "100",
+            "has_recorded_settlement": true,
+            "remaining_difference_cents": "0",
+            "is_settled": true,
+            "reconciliation_status": "SETTLED"
+        },
+        {
+            "annual_adjustment_cents": "100",
+            "settled_adjustment_cents": "50",
+            "has_recorded_settlement": true,
+            "remaining_difference_cents": "50",
+            "is_settled": false,
+            "reconciliation_status": "DEFICIENCY_REVIEW"
+        },
+        {
+            "annual_adjustment_cents": "-100",
+            "settled_adjustment_cents": "0",
+            "has_recorded_settlement": false,
+            "remaining_difference_cents": "-100",
+            "is_settled": false,
+            "reconciliation_status": "REFUND_REVIEW"
+        },
+        {
+            "annual_adjustment_cents": "-100",
+            "settled_adjustment_cents": "-100",
+            "has_recorded_settlement": true,
+            "remaining_difference_cents": "0",
+            "is_settled": true,
+            "reconciliation_status": "SETTLED"
+        }
+    ],
+    "sss": [
+        {
+            "monthly_salary_cents": "0",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "51000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "76000"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "51000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "76000"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "51000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "76000"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "employee_share_cents": "27500",
+            "employer_share_cents": "56000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "83500"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "employee_share_cents": "27500",
+            "employer_share_cents": "56000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "83500"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "employee_share_cents": "27500",
+            "employer_share_cents": "56000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "83500"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "employee_share_cents": "30000",
+            "employer_share_cents": "61000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "91000"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "101000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "151000"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "employee_share_cents": "75000",
+            "employer_share_cents": "153000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "228000"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "employee_share_cents": "100000",
+            "employer_share_cents": "203000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "303000"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "employee_share_cents": "100000",
+            "employer_share_cents": "203000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "303000"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "employee_share_cents": "62500",
+            "employer_share_cents": "126000",
+            "ec_share_cents": "1000",
+            "wisp_employee_cents": "0",
+            "wisp_employer_cents": "0",
+            "total_cents": "188500"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "employee_share_cents": "175000",
+            "employer_share_cents": "353000",
+            "ec_share_cents": "3000",
+            "wisp_employee_cents": "75000",
+            "wisp_employer_cents": "150000",
+            "total_cents": "528000"
+        }
+    ],
+    "philhealth": [
+        {
+            "monthly_salary_cents": "0",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "employee_share_cents": "25000",
+            "employer_share_cents": "25000",
+            "total_cents": "50000"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "employee_share_cents": "37500",
+            "employer_share_cents": "37500",
+            "total_cents": "75000"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "50000",
+            "total_cents": "100000"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "50000",
+            "total_cents": "100000"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "employee_share_cents": "86875",
+            "employer_share_cents": "86875",
+            "total_cents": "173750"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "employee_share_cents": "86875",
+            "employer_share_cents": "86875",
+            "total_cents": "173750"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "employee_share_cents": "30864",
+            "employer_share_cents": "30864",
+            "total_cents": "61728"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "employee_share_cents": "250000",
+            "employer_share_cents": "250000",
+            "total_cents": "500000"
+        }
+    ],
+    "pagibig": [
+        {
+            "monthly_salary_cents": "0",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "0",
+            "employer_share_cents": "0",
+            "total_cents": "0"
+        },
+        {
+            "monthly_salary_cents": "0",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "0",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "0",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "1",
+            "employer_share_cents": "2",
+            "total_cents": "3"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "100",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "10500",
+            "employer_share_cents": "10500",
+            "total_cents": "21000"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "524999",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "10500",
+            "employer_share_cents": "10500",
+            "total_cents": "21000"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "525000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "10500",
+            "employer_share_cents": "10500",
+            "total_cents": "21000"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "525001",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "11500",
+            "employer_share_cents": "11500",
+            "total_cents": "23000"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "574999",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "11500",
+            "employer_share_cents": "11500",
+            "total_cents": "23000"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "575000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1000000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1500000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "2000000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "2000001",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "3475000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "3475001",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "10000000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "34750000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "35000000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "100000000",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "1234567",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "9999999",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "custom_employee_deduction_cents": "0",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "custom_employee_deduction_cents": "1",
+            "employee_share_cents": "1",
+            "employer_share_cents": "20000",
+            "total_cents": "20001"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "custom_employee_deduction_cents": "20000",
+            "employee_share_cents": "20000",
+            "employer_share_cents": "20000",
+            "total_cents": "40000"
+        },
+        {
+            "monthly_salary_cents": "12345678",
+            "custom_employee_deduction_cents": "50000",
+            "employee_share_cents": "50000",
+            "employer_share_cents": "20000",
+            "total_cents": "70000"
+        }
+    ],
+    "allowances": [
+        {
+            "allowances": [],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "0",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "0",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": true,
+                    "de_minimis_category": null
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "100000",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": true,
+                    "de_minimis_category": null
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "100000",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": null
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "0",
+            "non_taxable_allowances_cents": "100000",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": null
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "0",
+            "non_taxable_allowances_cents": "100000",
+            "de_minimis_excess_taxable_cents": "0"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "300000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "175000",
+            "non_taxable_allowances_cents": "125000",
+            "de_minimis_excess_taxable_cents": "175000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "300000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "50000",
+            "non_taxable_allowances_cents": "250000",
+            "de_minimis_excess_taxable_cents": "50000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "300000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                },
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "275000",
+            "non_taxable_allowances_cents": "125000",
+            "de_minimis_excess_taxable_cents": "275000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "300000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                },
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "RICE_SUBSIDY"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "150000",
+            "non_taxable_allowances_cents": "250000",
+            "de_minimis_excess_taxable_cents": "150000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "UNIFORM_CLOTHING"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "66667",
+            "non_taxable_allowances_cents": "33333",
+            "de_minimis_excess_taxable_cents": "66667"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "UNIFORM_CLOTHING"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "33334",
+            "non_taxable_allowances_cents": "66666",
+            "de_minimis_excess_taxable_cents": "33334"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "500000",
+                    "is_taxable": false,
+                    "de_minimis_category": "GIFTS_CHRISTMAS_MAJOR"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "475000",
+            "non_taxable_allowances_cents": "25000",
+            "de_minimis_excess_taxable_cents": "475000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "500000",
+                    "is_taxable": false,
+                    "de_minimis_category": "GIFTS_CHRISTMAS_MAJOR"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "450000",
+            "non_taxable_allowances_cents": "50000",
+            "de_minimis_excess_taxable_cents": "450000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "OTHER"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "100000",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "100000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": false,
+                    "de_minimis_category": "OTHER"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "100000",
+            "non_taxable_allowances_cents": "0",
+            "de_minimis_excess_taxable_cents": "100000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": true,
+                    "de_minimis_category": null
+                },
+                {
+                    "amount_cents": "200000",
+                    "is_taxable": false,
+                    "de_minimis_category": "LAUNDRY_ALLOWANCE"
+                }
+            ],
+            "is_semi_monthly": true,
+            "taxable_allowances_cents": "280000",
+            "non_taxable_allowances_cents": "20000",
+            "de_minimis_excess_taxable_cents": "180000"
+        },
+        {
+            "allowances": [
+                {
+                    "amount_cents": "100000",
+                    "is_taxable": true,
+                    "de_minimis_category": null
+                },
+                {
+                    "amount_cents": "200000",
+                    "is_taxable": false,
+                    "de_minimis_category": "LAUNDRY_ALLOWANCE"
+                }
+            ],
+            "is_semi_monthly": false,
+            "taxable_allowances_cents": "260000",
+            "non_taxable_allowances_cents": "40000",
+            "de_minimis_excess_taxable_cents": "160000"
+        }
+    ],
+    "money": [
+        {
+            "cents": "0",
+            "pesos": "0.00",
+            "grouped": "0.00"
+        },
+        {
+            "cents": "1",
+            "pesos": "0.01",
+            "grouped": "0.01"
+        },
+        {
+            "cents": "99",
+            "pesos": "0.99",
+            "grouped": "0.99"
+        },
+        {
+            "cents": "100",
+            "pesos": "1.00",
+            "grouped": "1.00"
+        },
+        {
+            "cents": "101",
+            "pesos": "1.01",
+            "grouped": "1.01"
+        },
+        {
+            "cents": "1234",
+            "pesos": "12.34",
+            "grouped": "12.34"
+        },
+        {
+            "cents": "999999",
+            "pesos": "9999.99",
+            "grouped": "9,999.99"
+        },
+        {
+            "cents": "1000000",
+            "pesos": "10000.00",
+            "grouped": "10,000.00"
+        },
+        {
+            "cents": "123456789",
+            "pesos": "1234567.89",
+            "grouped": "1,234,567.89"
+        },
+        {
+            "cents": "-1",
+            "pesos": "-0.01",
+            "grouped": "-0.01"
+        },
+        {
+            "cents": "-99",
+            "pesos": "-0.99",
+            "grouped": "-0.99"
+        },
+        {
+            "cents": "-100",
+            "pesos": "-1.00",
+            "grouped": "-1.00"
+        },
+        {
+            "cents": "-1234",
+            "pesos": "-12.34",
+            "grouped": "-12.34"
+        }
+    ],
+    "payroll_scenarios": [
+        {
+            "name": "monthly-first-cutoff",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "206896",
+                "hourly_rate_cents": "25862",
+                "minute_rate_cents": "431",
+                "basic_pay_for_period_cents": "2250000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "12930",
+                "undertime_deduction_cents": "6465",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "2230605",
+                "overtime_pay_cents": "193965",
+                "night_diff_pay_cents": "20690",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "214655",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "2445260",
+                "sss_employee_cents": "87500",
+                "sss_employer_cents": "176500",
+                "sss_total_cents": "264000",
+                "philhealth_employee_cents": "56250",
+                "philhealth_employer_cents": "56250",
+                "philhealth_total_cents": "112500",
+                "pagibig_employee_cents": "10000",
+                "pagibig_employer_cents": "10000",
+                "pagibig_total_cents": "20000",
+                "total_statutory_employee_cents": "153750",
+                "total_statutory_employer_cents": "242750",
+                "taxable_income_cents": "2291510",
+                "withholding_tax_cents": "218712",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "372462",
+                "net_pay_cents": "2072798",
+                "thirteenth_month_accrual_cents": "185883"
+            }
+        },
+        {
+            "name": "monthly-second-cutoff",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "206896",
+                "hourly_rate_cents": "25862",
+                "minute_rate_cents": "431",
+                "basic_pay_for_period_cents": "2250000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "206896",
+                "net_basic_pay_cents": "2043104",
+                "overtime_pay_cents": "96983",
+                "night_diff_pay_cents": "10345",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "107328",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "2150432",
+                "sss_employee_cents": "87500",
+                "sss_employer_cents": "176500",
+                "sss_total_cents": "264000",
+                "philhealth_employee_cents": "56250",
+                "philhealth_employer_cents": "56250",
+                "philhealth_total_cents": "112500",
+                "pagibig_employee_cents": "10000",
+                "pagibig_employer_cents": "10000",
+                "pagibig_total_cents": "20000",
+                "total_statutory_employee_cents": "153750",
+                "total_statutory_employer_cents": "242750",
+                "taxable_income_cents": "1996682",
+                "withholding_tax_cents": "159746",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "50000",
+                "total_deductions_cents": "363496",
+                "net_pay_cents": "1786936",
+                "thirteenth_month_accrual_cents": "170258"
+            }
+        },
+        {
+            "name": "monthly-single",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "137931",
+                "hourly_rate_cents": "17241",
+                "minute_rate_cents": "287",
+                "basic_pay_for_period_cents": "3000000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "3000000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "99653",
+                "total_premium_pay_cents": "99653",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "3099653",
+                "sss_employee_cents": "150000",
+                "sss_employer_cents": "303000",
+                "sss_total_cents": "453000",
+                "philhealth_employee_cents": "75000",
+                "philhealth_employer_cents": "75000",
+                "philhealth_total_cents": "150000",
+                "pagibig_employee_cents": "20000",
+                "pagibig_employer_cents": "20000",
+                "pagibig_total_cents": "40000",
+                "total_statutory_employee_cents": "245000",
+                "total_statutory_employer_cents": "398000",
+                "taxable_income_cents": "2854653",
+                "withholding_tax_cents": "115703",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "360703",
+                "net_pay_cents": "2738950",
+                "thirteenth_month_accrual_cents": "250000"
+            }
+        },
+        {
+            "name": "monthly-first-cutoff-deduction",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "114942",
+                "hourly_rate_cents": "14367",
+                "minute_rate_cents": "239",
+                "basic_pay_for_period_cents": "1250000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "2390",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "1247610",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "0",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "1247610",
+                "sss_employee_cents": "125000",
+                "sss_employer_cents": "253000",
+                "sss_total_cents": "378000",
+                "philhealth_employee_cents": "62500",
+                "philhealth_employer_cents": "62500",
+                "philhealth_total_cents": "125000",
+                "pagibig_employee_cents": "20000",
+                "pagibig_employer_cents": "20000",
+                "pagibig_total_cents": "40000",
+                "total_statutory_employee_cents": "207500",
+                "total_statutory_employer_cents": "335500",
+                "taxable_income_cents": "1040110",
+                "withholding_tax_cents": "0",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "207500",
+                "net_pay_cents": "1040110",
+                "thirteenth_month_accrual_cents": "103967"
+            }
+        },
+        {
+            "name": "daily-with-holidays",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "100000",
+                "hourly_rate_cents": "12500",
+                "minute_rate_cents": "208",
+                "basic_pay_for_period_cents": "1250000",
+                "paid_leave_pay_cents": "250000",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "1250000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "370000",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "370000",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "1620000",
+                "sss_employee_cents": "12500",
+                "sss_employer_cents": "25500",
+                "sss_total_cents": "38000",
+                "philhealth_employee_cents": "12500",
+                "philhealth_employer_cents": "12500",
+                "philhealth_total_cents": "25000",
+                "pagibig_employee_cents": "0",
+                "pagibig_employer_cents": "0",
+                "pagibig_total_cents": "0",
+                "total_statutory_employee_cents": "25000",
+                "total_statutory_employer_cents": "38000",
+                "taxable_income_cents": "1595000",
+                "withholding_tax_cents": "82995",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "107995",
+                "net_pay_cents": "1512005",
+                "thirteenth_month_accrual_cents": "104166"
+            }
+        },
+        {
+            "name": "hourly-with-loans",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "120000",
+                "hourly_rate_cents": "15000",
+                "minute_rate_cents": "250",
+                "basic_pay_for_period_cents": "1620000",
+                "paid_leave_pay_cents": "180000",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "1620000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "5625",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "5625",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "1625625",
+                "sss_employee_cents": "12500",
+                "sss_employer_cents": "25500",
+                "sss_total_cents": "38000",
+                "philhealth_employee_cents": "12500",
+                "philhealth_employer_cents": "12500",
+                "philhealth_total_cents": "25000",
+                "pagibig_employee_cents": "0",
+                "pagibig_employer_cents": "0",
+                "pagibig_total_cents": "0",
+                "total_statutory_employee_cents": "25000",
+                "total_statutory_employer_cents": "38000",
+                "taxable_income_cents": "1600625",
+                "withholding_tax_cents": "83839",
+                "applied_loan_deductions": [
+                    {
+                        "loan_id": "loan-1",
+                        "amount_cents": "500000"
+                    },
+                    {
+                        "loan_id": "loan-2",
+                        "amount_cents": "200000"
+                    }
+                ],
+                "loan_deductions_cents": "700000",
+                "other_deductions_cents": "10000",
+                "total_deductions_cents": "818839",
+                "net_pay_cents": "806786",
+                "thirteenth_month_accrual_cents": "135000"
+            }
+        },
+        {
+            "name": "minimum-wage-earner",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "68965",
+                "hourly_rate_cents": "8620",
+                "minute_rate_cents": "143",
+                "basic_pay_for_period_cents": "750000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "750000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "0",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "750000",
+                "sss_employee_cents": "37500",
+                "sss_employer_cents": "76500",
+                "sss_total_cents": "114000",
+                "philhealth_employee_cents": "18750",
+                "philhealth_employer_cents": "18750",
+                "philhealth_total_cents": "37500",
+                "pagibig_employee_cents": "10000",
+                "pagibig_employer_cents": "10000",
+                "pagibig_total_cents": "20000",
+                "total_statutory_employee_cents": "66250",
+                "total_statutory_employer_cents": "105250",
+                "taxable_income_cents": "683750",
+                "withholding_tax_cents": "0",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "66250",
+                "net_pay_cents": "683750",
+                "thirteenth_month_accrual_cents": "62500"
+            }
+        },
+        {
+            "name": "allowances-and-bucket",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "229885",
+                "hourly_rate_cents": "28735",
+                "minute_rate_cents": "478",
+                "basic_pay_for_period_cents": "2500000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "2500000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "0",
+                "taxable_allowances_cents": "575000",
+                "non_taxable_allowances_cents": "1225000",
+                "de_minimis_excess_taxable_cents": "275000",
+                "ytd_other_benefits_total_cents": "9275000",
+                "gross_pay_cents": "4300000",
+                "sss_employee_cents": "87500",
+                "sss_employer_cents": "176500",
+                "sss_total_cents": "264000",
+                "philhealth_employee_cents": "62500",
+                "philhealth_employer_cents": "62500",
+                "philhealth_total_cents": "125000",
+                "pagibig_employee_cents": "10000",
+                "pagibig_employer_cents": "10000",
+                "pagibig_total_cents": "20000",
+                "total_statutory_employee_cents": "160000",
+                "total_statutory_employer_cents": "249000",
+                "taxable_income_cents": "2915000",
+                "withholding_tax_cents": "343410",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "503410",
+                "net_pay_cents": "3796590",
+                "thirteenth_month_accrual_cents": "208333"
+            }
+        },
+        {
+            "name": "second-cutoff-reconciliation",
+            "error": null,
+            "result": {
+                "daily_rate_cents": "275862",
+                "hourly_rate_cents": "34482",
+                "minute_rate_cents": "574",
+                "basic_pay_for_period_cents": "3000000",
+                "paid_leave_pay_cents": "0",
+                "tardiness_deduction_cents": "0",
+                "undertime_deduction_cents": "0",
+                "absence_deduction_cents": "0",
+                "net_basic_pay_cents": "3000000",
+                "overtime_pay_cents": "0",
+                "night_diff_pay_cents": "0",
+                "holiday_pay_cents": "0",
+                "rest_day_pay_cents": "0",
+                "total_premium_pay_cents": "0",
+                "taxable_allowances_cents": "0",
+                "non_taxable_allowances_cents": "0",
+                "de_minimis_excess_taxable_cents": "0",
+                "ytd_other_benefits_total_cents": "0",
+                "gross_pay_cents": "3000000",
+                "sss_employee_cents": "87500",
+                "sss_employer_cents": "176500",
+                "sss_total_cents": "264000",
+                "philhealth_employee_cents": "75000",
+                "philhealth_employer_cents": "75000",
+                "philhealth_total_cents": "150000",
+                "pagibig_employee_cents": "10000",
+                "pagibig_employer_cents": "10000",
+                "pagibig_total_cents": "20000",
+                "total_statutory_employee_cents": "172500",
+                "total_statutory_employer_cents": "261500",
+                "taxable_income_cents": "2827500",
+                "withholding_tax_cents": "436340",
+                "applied_loan_deductions": [],
+                "loan_deductions_cents": "0",
+                "other_deductions_cents": "0",
+                "total_deductions_cents": "608840",
+                "net_pay_cents": "2391160",
+                "thirteenth_month_accrual_cents": "250000"
+            }
+        },
+        {
+            "name": "insufficient-pay",
+            "error": "InsufficientPayError"
+        }
+    ]
+}
