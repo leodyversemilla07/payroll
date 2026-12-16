@@ -104,3 +104,21 @@ export type Notification = {
     read_at: string | null;
     created_at: string;
 };
+
+export type Holiday = {
+    id: string;
+    date: string;
+    name: string;
+    day_type: string;
+    is_recurring: boolean;
+};
+
+export type WorkSchedule = {
+    id: string;
+    name: string;
+    working_weekdays: number[];
+    daily_minutes: number;
+    break_minutes: number;
+    divisor: number;
+    is_default: boolean;
+};

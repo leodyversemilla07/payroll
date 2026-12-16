@@ -10,6 +10,7 @@ import (
 
 	"app/handlers/dashboard"
 	"app/handlers/employees"
+	"app/handlers/holidays"
 	"app/handlers/mfa"
 	"app/handlers/notifications"
 	"app/handlers/passwords"
@@ -35,6 +36,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Get("/employees", employees.Index).Name("employees.index")
 		route.Get("/employees/{employee}", employees.Show).Name("employees.show")
+		route.Get("/holidays", holidays.Index).Name("holidays.index")
+		route.Get("/holidays/{holiday}", holidays.Show).Name("holidays.show")
+		route.Get("/work-schedules", holidays.WorkSchedules).Name("work_schedules.index")
 		route.Get("/notifications", notifications.Index).Name("notifications.index")
 		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
 		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")
