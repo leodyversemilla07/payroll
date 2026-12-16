@@ -41,6 +41,7 @@ The domain schema is still owned by the legacy Prisma stack, so both application
 | Employees, their records, and their leave | `handlers/employees`, `handlers/leaves` |
 | The holiday calendar and the working patterns | `handlers/holidays` |
 | The payroll runs and the payslips | `handlers/payroll` |
+| The attendance of the employees | `handlers/timekeeping`, `services/attendance.go` |
 | The notifications of the signed-in user | `handlers/notifications` |
 | The statutory contributions, the withholding tax, the payslip arithmetic, the leave monetization, and the final pay | `services/payroll` |
 
@@ -57,6 +58,24 @@ The employees file their leave, and the approvers decide it:
 - Every decision writes an audit entry, with the passwords, the secrets, the bank details, and the government numbers of an employee redacted.
 
 The helpers of `services/transactions.go` raise the isolation level of the transaction they begin, the way the legacy stack ran its leave, payroll, and compliance work at the serializable level. A caller that already holds a transaction — the test harness wraps every test in one — keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint.
+
+### The attendance of a cutoff
+
+The payroll is calculated from the attendance of the employees, never from a guess:
+
+- `services.CutoffAttendance` reads the attendance of every working day of the cutoff and summarizes it for the engine. The attendance must be complete and approved: a missing day is never invented as attendance or as absence.
+- A full paid-leave day replaces the attendance of that date. It is not worked time, but it must not create an unpaid absence either. A paid leave that contradicts the worked time of the day is refused.
+- A half-day leave keeps the attendance of its date and earns a half-day credit on top. The deductions of the day are reconciled with that credit, so the shortfall of the half shift is never charged twice.
+- `services.UnpaidAbsenceDays` counts the absences of a calendar year on the working days only, because only those absences reduce the base of the thirteenth month.
+
+### The payroll runs
+
+The payroll staff calculates a run, and another payroll staff member approves it:
+
+- `services.ExecuteRun` calculates the payroll of a cutoff and writes the payslips of every active employee, the amortization of their loans, the audit entry, and the notifications in one transaction. A replay of the same cutoff returns the run that already exists, so a request that timed out never pays a cutoff twice. A replay with another payment date, a second run of the same month, and a cutoff that arrives out of order are refused.
+- `services.ApproveRun` moves an audited run to the approved status. The approver must differ from the user who processed the run: the run is checked by someone else.
+- `services.DisburseRun` moves an approved run to the disbursed status. It is the point of no return for a cancellation.
+- `services.CancelRun` removes the run and its payslips and credits the amortization of the loans back. A disbursed run, a later run that builds on it, and a bank transmittal batch that references it block the cancellation. The audit log keeps the whole trail.
 
 ### The payroll engine
 

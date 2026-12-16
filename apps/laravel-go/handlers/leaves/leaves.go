@@ -274,7 +274,7 @@ func employeeSummary(r *web.Request, employee *models.Employee) Employee {
 // returns the failed response when the request may not be answered.
 func read(r *web.Request) (Filters, *models.Employee, *web.Response) {
 	filters := Filters{
-		Year:  services.ManilaYear(date.Now(r.Context())),
+		Year:  services.PhilippineYear(date.Now(r.Context())),
 		Limit: 100,
 	}
 

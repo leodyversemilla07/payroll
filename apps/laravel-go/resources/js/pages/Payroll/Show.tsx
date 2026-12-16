@@ -1,7 +1,18 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import type { PayrollPayslip, PayrollRun, SharedProps } from '@/types';
@@ -9,6 +20,8 @@ import type { PayrollPayslip, PayrollRun, SharedProps } from '@/types';
 type PayrollShowProps = SharedProps & {
     run: PayrollRun;
     payslips: PayrollPayslip[];
+    can_approve: boolean;
+    can_trigger: boolean;
 };
 
 function pesos(cents: number): string {
@@ -16,7 +29,11 @@ function pesos(cents: number): string {
 }
 
 export default function PayrollShow() {
-    const { run, payslips } = usePage<PayrollShowProps>().props;
+    const { run, payslips, can_approve, can_trigger } = usePage<PayrollShowProps>().props;
+
+    const approved = run.status === 'APPROVED';
+    const audited = run.status === 'AUDITED';
+    const disbursed = run.status === 'DISBURSED';
 
     return (
         <>
@@ -24,12 +41,59 @@ export default function PayrollShow() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Payroll run</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            {run.cutoff_sequence.replaceAll('_', ' ')} — {run.cutoff_start_date} to{' '}
-                            {run.cutoff_end_date}, paid on {run.payment_date}.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Payroll run</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                {run.cutoff_sequence.replaceAll('_', ' ')} — {run.cutoff_start_date} to{' '}
+                                {run.cutoff_end_date}, paid on {run.payment_date}.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {can_approve && audited && (
+                                <Button
+                                    onClick={() => router.post(`/payroll/runs/${run.id}/approve`)}
+                                    variant="outline"
+                                >
+                                    Approve the run
+                                </Button>
+                            )}
+
+                            {can_approve && approved && (
+                                <Button onClick={() => router.post(`/payroll/runs/${run.id}/disburse`)}>
+                                    Disburse the run
+                                </Button>
+                            )}
+
+                            {can_trigger && (audited || approved) && (
+                                <Dialog>
+                                    <DialogTrigger className={buttonVariants({ variant: 'destructive' })}>
+                                        Cancel the run
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Cancel the payroll run?</DialogTitle>
+                                            <DialogDescription>
+                                                The payslips of the run are removed and the amortization of the loans is
+                                                credited back. The audit log keeps the whole trail.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <DialogFooter>
+                                            <DialogClose className={buttonVariants({ variant: 'outline' })}>
+                                                Keep the run
+                                            </DialogClose>
+                                            <Button
+                                                variant="destructive"
+                                                onClick={() => router.post(`/payroll/runs/${run.id}/cancel`)}
+                                            >
+                                                Cancel the run
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            )}
+                        </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -37,8 +101,13 @@ export default function PayrollShow() {
                             <CardHeader>
                                 <CardTitle>Status</CardTitle>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="flex flex-col gap-2">
                                 <Badge>{run.status}</Badge>
+                                {disbursed && (
+                                    <p className="text-sm text-muted-foreground">
+                                        The payslip of the employee is part of their history.
+                                    </p>
+                                )}
                             </CardContent>
                         </Card>
                         <Card>

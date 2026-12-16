@@ -262,7 +262,7 @@ func records(r *web.Request, employeeID, organizationID string, start, end date.
 
 // range_ reads the days of the attendance range.
 func range_(r *web.Request) (date.Date, date.Date, *web.Response) {
-	today := date.TodayIn(r.Context(), services.Manila)
+	today := date.TodayIn(r.Context(), services.Philippine)
 
 	start := date.Date{Year: today.Year, Month: today.Month, Day: 1}
 	end := today

@@ -69,7 +69,10 @@ func Runs(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Payroll/Runs", inertia.Props{"runs": runs})
+	return inertia.Render("Payroll/Runs", inertia.Props{
+		"runs":        runs,
+		"can_trigger": user.Role.IsIn(models.PayrollTriggerRoles),
+	})
 }
 
 // RunDetail is one payroll run with its payslips.
@@ -130,7 +133,9 @@ func Show(r *web.Request) *web.Response {
 			TotalEmployerCostCents: run.TotalEmployerCostCents,
 			PayslipCount:           len(payslips),
 		},
-		"payslips": payslips,
+		"payslips":    payslips,
+		"can_approve": user.Role.IsIn(models.PayrollApprovalRoles),
+		"can_trigger": user.Role.IsIn(models.PayrollTriggerRoles),
 	})
 }
 

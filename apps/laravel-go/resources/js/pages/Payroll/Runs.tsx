@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
@@ -8,6 +9,7 @@ import type { PayrollRun, SharedProps } from '@/types';
 
 type PayrollRunsProps = SharedProps & {
     runs: PayrollRun[];
+    can_trigger: boolean;
 };
 
 function pesos(cents: number): string {
@@ -29,7 +31,7 @@ function statusVariant(status: string): 'default' | 'secondary' | 'destructive' 
 }
 
 export default function PayrollRuns() {
-    const { runs } = usePage<PayrollRunsProps>().props;
+    const { runs, can_trigger } = usePage<PayrollRunsProps>().props;
 
     return (
         <>
@@ -37,11 +39,20 @@ export default function PayrollRuns() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Payroll runs</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            {runs.length === 1 ? '1 payroll run' : `${runs.length} payroll runs`} in your organization.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Payroll runs</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                {runs.length === 1 ? '1 payroll run' : `${runs.length} payroll runs`} in your
+                                organization.
+                            </p>
+                        </div>
+
+                        {can_trigger && (
+                            <Link href="/payroll/runs/create" className={buttonVariants()}>
+                                New payroll run
+                            </Link>
+                        )}
                     </div>
 
                     <Card>

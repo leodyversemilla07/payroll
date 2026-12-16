@@ -29,6 +29,12 @@ This repository is being migrated to the official Laravel for Go application sta
 - A caller that already holds a transaction keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint. The test harness wraps every test in such a transaction.
 - A conflict of the database is retried three times, the way the legacy stack retried its payroll transactions. The work inside a transaction must therefore be free of side effects that cannot safely repeat.
 
+## The writes of the framework
+
+- `model.Update` writes only the values that differ from the model it holds. Set the value on the model after the write, or use `db.Table(...).Update(...)` when the write must happen whatever the model holds.
+- A write that filters on a joined table needs a subquery: `db.Table("LoanPayment").WhereIn("payslipId", db.Table("Payslip").Select("id").Where(...))`. The framework refuses an update or a delete that carries a join.
+- The Go 1.27 compiler hides a package-level declaration named `Manila`, and every later name that starts with it, from the packages that import it. The time zone of the Philippines is therefore `services.Philippine`, and its helpers are `PhilippineToday`, `PhilippineDate`, and `PhilippineYear`.
+
 ## Legacy application
 
 - `apps/web`, `apps/api`, `packages/db`, `packages/payroll-engine`, and `packages/ui` are the legacy Next.js/NestJS/tRPC/Prisma implementation.
