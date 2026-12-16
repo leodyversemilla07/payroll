@@ -60,6 +60,14 @@ func ViewPayrollRuns() auth.Ability[models.User] {
 	}
 }
 
+// ViewTimekeeping allows the roles that may read the attendance of the
+// organization.
+func ViewTimekeeping() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.TimekeepingReadRoles))
+	}
+}
+
 // ViewLoans allows the roles that may read the loans of the organization.
 func ViewLoans() auth.Ability[models.User] {
 	return func(_ context.Context, user *models.User) error {

@@ -277,3 +277,43 @@ export type LoanPayment = {
     balance_after_cents: number;
     payment_date: string;
 };
+
+export type AttendanceRecord = {
+    id: string;
+    employee_id: string;
+    date: string;
+    day_type: string;
+    time_in: string | null;
+    time_out: string | null;
+    actual_worked_minutes: number;
+    tardiness_minutes: number;
+    undertime_minutes: number;
+    overtime_minutes: number;
+    night_diff_minutes: number;
+    rest_day_ot_minutes: number;
+    special_holiday_minutes: number;
+    regular_holiday_minutes: number;
+    is_approved: boolean;
+    is_absent: boolean;
+    remarks: string | null;
+};
+
+export type RecentAttendanceRecord = {
+    id: string;
+    employee_id: string;
+    date: string;
+    day_type: string;
+    time_in: string | null;
+    time_out: string | null;
+    actual_worked_minutes: number;
+    tardiness_minutes: number;
+    undertime_minutes: number;
+    overtime_minutes: number;
+    night_diff_minutes: number;
+    is_approved: boolean;
+    is_absent: boolean;
+    employee_number: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+};

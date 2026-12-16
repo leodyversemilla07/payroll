@@ -18,6 +18,7 @@ import (
 	"app/handlers/passwords"
 	"app/handlers/payroll"
 	"app/handlers/sessions"
+	"app/handlers/timekeeping"
 	"app/handlers/welcome"
 )
 
@@ -52,6 +53,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/loans", loans.Index).Name("loans.index")
 		route.Get("/loans/mine", loans.Mine).Name("loans.mine")
 		route.Get("/loans/{loan}", loans.Show).Name("loans.show")
+		route.Get("/attendance", timekeeping.Recent).Name("timekeeping.recent")
+		route.Get("/attendance/mine", timekeeping.Mine).Name("timekeeping.mine")
+		route.Get("/attendance/employee", timekeeping.Index).Name("timekeeping.index")
 		route.Get("/notifications", notifications.Index).Name("notifications.index")
 		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
 		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")
