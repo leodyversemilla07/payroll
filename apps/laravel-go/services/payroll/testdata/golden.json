@@ -2395,5 +2395,198 @@
             "name": "insufficient-pay",
             "error": "InsufficientPayError"
         }
+    ],
+    "sil_conversions": [
+        {
+            "daily_rate_cents": "100000",
+            "unused_leave_days": 5,
+            "prior_monetized_days_in_year": 0,
+            "total_monetized_cash_cents": "500000",
+            "tax_exempt_de_minimis_cents": "500000",
+            "taxable_portion_cents": "0",
+            "remarks": "Monetized 5 day(s) at daily rate. 100% tax-exempt under BIR 12-day De Minimis cap."
+        },
+        {
+            "daily_rate_cents": "100000",
+            "unused_leave_days": 15,
+            "prior_monetized_days_in_year": 0,
+            "total_monetized_cash_cents": "1500000",
+            "tax_exempt_de_minimis_cents": "1200000",
+            "taxable_portion_cents": "300000",
+            "remarks": "Monetized 15 day(s) at daily rate. 12 day(s) tax-exempt De Minimis; 3 day(s) excess over 12-day cap."
+        },
+        {
+            "daily_rate_cents": "100000",
+            "unused_leave_days": 15,
+            "prior_monetized_days_in_year": 12,
+            "total_monetized_cash_cents": "1500000",
+            "tax_exempt_de_minimis_cents": "0",
+            "taxable_portion_cents": "1500000",
+            "remarks": "Monetized 15 day(s) at daily rate. 0 day(s) tax-exempt De Minimis; 15 day(s) excess over 12-day cap."
+        },
+        {
+            "daily_rate_cents": "100000",
+            "unused_leave_days": 2.5,
+            "prior_monetized_days_in_year": 3,
+            "total_monetized_cash_cents": "250000",
+            "tax_exempt_de_minimis_cents": "250000",
+            "taxable_portion_cents": "0",
+            "remarks": "Monetized 2.5 day(s) at daily rate. 100% tax-exempt under BIR 12-day De Minimis cap."
+        },
+        {
+            "daily_rate_cents": "0",
+            "unused_leave_days": 5,
+            "prior_monetized_days_in_year": 0,
+            "total_monetized_cash_cents": "0",
+            "tax_exempt_de_minimis_cents": "0",
+            "taxable_portion_cents": "0",
+            "remarks": "No leave days to monetize"
+        },
+        {
+            "daily_rate_cents": "100000",
+            "unused_leave_days": 0,
+            "prior_monetized_days_in_year": 0,
+            "total_monetized_cash_cents": "0",
+            "tax_exempt_de_minimis_cents": "0",
+            "taxable_portion_cents": "0",
+            "remarks": "No leave days to monetize"
+        }
+    ],
+    "final_pays": [
+        {
+            "name": "resignation",
+            "error": null,
+            "result": {
+                "unpaid_salary_cents": "165512",
+                "prorated_thirteenth_month_cents": "4513792",
+                "monetized_leave_cents": "103445",
+                "monetized_leave_exempt_cents": "103445",
+                "monetized_leave_taxable_cents": "0",
+                "separation_pay_cents": "0",
+                "taxable_separation_pay_cents": "0",
+                "total_annual_taxable_compensation_cents": "52165512",
+                "total_annual_tax_due_cents": "4683102",
+                "annual_tax_adjustment_cents": "-3316898",
+                "settled_tax_adjustment_cents": "0",
+                "tax_adjustment_cents": "-3316898",
+                "gross_final_pay_cents": "4782749",
+                "outstanding_loan_deductions_cents": "500000",
+                "final_withholding_tax_due_cents": "0",
+                "total_final_deductions_cents": "500000",
+                "net_final_pay_cents": "7599647",
+                "signed_net_final_pay_cents": "7599647",
+                "unfunded_deductions_cents": "0",
+                "is_separation_pay_tax_exempt": false,
+                "remarks": "Final-pay preview for RESIGNATION; no payment, withholding or loan collection was posted. Includes a remaining tax refund to review, not an issued BIR form or proof of payment. "
+            }
+        },
+        {
+            "name": "redundancy",
+            "error": null,
+            "result": {
+                "unpaid_salary_cents": "331032",
+                "prorated_thirteenth_month_cents": "6027586",
+                "monetized_leave_cents": "275860",
+                "monetized_leave_exempt_cents": "275860",
+                "monetized_leave_taxable_cents": "0",
+                "separation_pay_cents": "30000000",
+                "taxable_separation_pay_cents": "0",
+                "total_annual_taxable_compensation_cents": "70331032",
+                "total_annual_tax_due_cents": "8316206",
+                "annual_tax_adjustment_cents": "-3683794",
+                "settled_tax_adjustment_cents": "0",
+                "tax_adjustment_cents": "-3683794",
+                "gross_final_pay_cents": "36634478",
+                "outstanding_loan_deductions_cents": "0",
+                "final_withholding_tax_due_cents": "0",
+                "total_final_deductions_cents": "0",
+                "net_final_pay_cents": "40318272",
+                "signed_net_final_pay_cents": "40318272",
+                "unfunded_deductions_cents": "0",
+                "is_separation_pay_tax_exempt": true,
+                "remarks": "Final-pay preview for REDUNDANCY; no payment, withholding or loan collection was posted. Includes a remaining tax refund to review, not an issued BIR form or proof of payment. "
+            }
+        },
+        {
+            "name": "retrenchment",
+            "error": null,
+            "result": {
+                "unpaid_salary_cents": "0",
+                "prorated_thirteenth_month_cents": "0",
+                "monetized_leave_cents": "0",
+                "monetized_leave_exempt_cents": "0",
+                "monetized_leave_taxable_cents": "0",
+                "separation_pay_cents": "3000000",
+                "taxable_separation_pay_cents": "0",
+                "total_annual_taxable_compensation_cents": "36000000",
+                "total_annual_tax_due_cents": "1650000",
+                "annual_tax_adjustment_cents": "-2350000",
+                "settled_tax_adjustment_cents": "0",
+                "tax_adjustment_cents": "-2350000",
+                "gross_final_pay_cents": "3000000",
+                "outstanding_loan_deductions_cents": "0",
+                "final_withholding_tax_due_cents": "0",
+                "total_final_deductions_cents": "0",
+                "net_final_pay_cents": "5350000",
+                "signed_net_final_pay_cents": "5350000",
+                "unfunded_deductions_cents": "0",
+                "is_separation_pay_tax_exempt": true,
+                "remarks": "Final-pay preview for RETRENCHMENT; no payment, withholding or loan collection was posted. Includes a remaining tax refund to review, not an issued BIR form or proof of payment. "
+            }
+        },
+        {
+            "name": "retirement",
+            "error": null,
+            "result": {
+                "unpaid_salary_cents": "551715",
+                "prorated_thirteenth_month_cents": "8045976",
+                "monetized_leave_cents": "441372",
+                "monetized_leave_exempt_cents": "441372",
+                "monetized_leave_taxable_cents": "0",
+                "separation_pay_cents": "16551440",
+                "taxable_separation_pay_cents": "0",
+                "total_annual_taxable_compensation_cents": "94551715",
+                "total_annual_tax_due_cents": "13887929",
+                "annual_tax_adjustment_cents": "-4112071",
+                "settled_tax_adjustment_cents": "0",
+                "tax_adjustment_cents": "-4112071",
+                "gross_final_pay_cents": "25590503",
+                "outstanding_loan_deductions_cents": "0",
+                "final_withholding_tax_due_cents": "0",
+                "total_final_deductions_cents": "0",
+                "net_final_pay_cents": "29702574",
+                "signed_net_final_pay_cents": "29702574",
+                "unfunded_deductions_cents": "0",
+                "is_separation_pay_tax_exempt": true,
+                "remarks": "Final-pay preview for RETIREMENT; no payment, withholding or loan collection was posted. Includes a remaining tax refund to review, not an issued BIR form or proof of payment. "
+            }
+        },
+        {
+            "name": "disease",
+            "error": null,
+            "result": {
+                "unpaid_salary_cents": "45976",
+                "prorated_thirteenth_month_cents": "2503831",
+                "monetized_leave_cents": "34482",
+                "monetized_leave_exempt_cents": "34482",
+                "monetized_leave_taxable_cents": "0",
+                "separation_pay_cents": "2500000",
+                "taxable_separation_pay_cents": "0",
+                "total_annual_taxable_compensation_cents": "28045976",
+                "total_annual_tax_due_cents": "456896",
+                "annual_tax_adjustment_cents": "-1543104",
+                "settled_tax_adjustment_cents": "0",
+                "tax_adjustment_cents": "-1543104",
+                "gross_final_pay_cents": "5084289",
+                "outstanding_loan_deductions_cents": "100000",
+                "final_withholding_tax_due_cents": "0",
+                "total_final_deductions_cents": "100000",
+                "net_final_pay_cents": "6527393",
+                "signed_net_final_pay_cents": "6527393",
+                "unfunded_deductions_cents": "0",
+                "is_separation_pay_tax_exempt": true,
+                "remarks": "Final-pay preview for DISEASE; no payment, withholding or loan collection was posted. Includes a remaining tax refund to review, not an issued BIR form or proof of payment. "
+            }
+        }
     ]
 }

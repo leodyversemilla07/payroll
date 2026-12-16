@@ -129,6 +129,44 @@ type golden struct {
 			ThirteenthMonthAccrualCents string `json:"thirteenth_month_accrual_cents"`
 		} `json:"result"`
 	} `json:"payroll_scenarios"`
+
+	SILConversions []struct {
+		DailyRateCents           string  `json:"daily_rate_cents"`
+		UnusedLeaveDays          float64 `json:"unused_leave_days"`
+		PriorMonetizedDaysInYear float64 `json:"prior_monetized_days_in_year"`
+		TotalMonetizedCashCents  string  `json:"total_monetized_cash_cents"`
+		TaxExemptDeMinimisCents  string  `json:"tax_exempt_de_minimis_cents"`
+		TaxablePortionCents      string  `json:"taxable_portion_cents"`
+		Remarks                  string  `json:"remarks"`
+	} `json:"sil_conversions"`
+
+	FinalPays []struct {
+		Name   string `json:"name"`
+		Error  string `json:"error"`
+		Result *struct {
+			UnpaidSalaryCents                   string `json:"unpaid_salary_cents"`
+			ProratedThirteenthMonthCents        string `json:"prorated_thirteenth_month_cents"`
+			MonetizedLeaveCents                 string `json:"monetized_leave_cents"`
+			MonetizedLeaveExemptCents           string `json:"monetized_leave_exempt_cents"`
+			MonetizedLeaveTaxableCents          string `json:"monetized_leave_taxable_cents"`
+			SeparationPayCents                  string `json:"separation_pay_cents"`
+			TaxableSeparationPayCents           string `json:"taxable_separation_pay_cents"`
+			TotalAnnualTaxableCompensationCents string `json:"total_annual_taxable_compensation_cents"`
+			TotalAnnualTaxDueCents              string `json:"total_annual_tax_due_cents"`
+			AnnualTaxAdjustmentCents            string `json:"annual_tax_adjustment_cents"`
+			SettledTaxAdjustmentCents           string `json:"settled_tax_adjustment_cents"`
+			TaxAdjustmentCents                  string `json:"tax_adjustment_cents"`
+			GrossFinalPayCents                  string `json:"gross_final_pay_cents"`
+			OutstandingLoanDeductionsCents      string `json:"outstanding_loan_deductions_cents"`
+			FinalWithholdingTaxDueCents         string `json:"final_withholding_tax_due_cents"`
+			TotalFinalDeductionsCents           string `json:"total_final_deductions_cents"`
+			NetFinalPayCents                    string `json:"net_final_pay_cents"`
+			SignedNetFinalPayCents              string `json:"signed_net_final_pay_cents"`
+			UnfundedDeductionsCents             string `json:"unfunded_deductions_cents"`
+			IsSeparationPayTaxExempt            bool   `json:"is_separation_pay_tax_exempt"`
+			Remarks                             string `json:"remarks"`
+		} `json:"result"`
+	} `json:"final_pays"`
 }
 
 // loadGolden reads the fixture the legacy engine produced.

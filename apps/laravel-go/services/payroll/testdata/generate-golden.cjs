@@ -65,6 +65,8 @@ const golden = {
     allowances: [],
     money: [],
     payroll_scenarios: [],
+    sil_conversions: [],
+    final_pays: [],
 };
 
 for (const amount of taxableAmounts) {
@@ -594,6 +596,191 @@ for (const scenario of scenarios) {
     }
 
     golden.payroll_scenarios.push(entry);
+}
+
+// The leave monetization cases cover the tax-exempt ceiling of twelve days
+// and the excess that spills into the taxable compensation.
+for (const [dailyRate, unusedDays, priorDays] of [
+    [100000, 5, 0],
+    [100000, 15, 0],
+    [100000, 15, 12],
+    [100000, 2.5, 3],
+    [0, 5, 0],
+    [100000, 0, 0],
+]) {
+    const result = engine.calculateSilCashConversion({
+        dailyRateCents: BigInt(dailyRate),
+        unusedLeaveDays: unusedDays,
+        priorMonetizedDaysInYear: priorDays,
+    });
+
+    golden.sil_conversions.push({
+        daily_rate_cents: stringOf(dailyRate),
+        unused_leave_days: unusedDays,
+        prior_monetized_days_in_year: priorDays,
+        total_monetized_cash_cents: stringOf(result.totalMonetizedCashCents),
+        tax_exempt_de_minimis_cents: stringOf(result.taxExemptDeMinimisCents),
+        taxable_portion_cents: stringOf(result.taxablePortionCents),
+        remarks: result.remarks,
+    });
+}
+
+// The final pay cases cover every separation type, the retirement benefit,
+// and the year-end tax settlement.
+const finalPays = [
+    {
+        name: 'resignation',
+        separation_type: 'RESIGNATION',
+        monthly_basic_rate_cents: 4500000,
+        daily_rate_cents: 20689,
+        years_of_service: 3.5,
+        unpaid_days_worked_in_last_period: 8,
+        total_ytd_basic_earned_cents: 54000000,
+        unused_leave_days: 5,
+        prior_monetized_leave_days_in_year: 0,
+        ytd_taxable_compensation_cents: 52000000,
+        total_ytd_tax_withheld_cents: 8000000,
+        settled_tax_adjustment_cents: 0,
+        thirteenth_month_already_paid_cents: 0,
+        ytd_other_benefits_cents: 0,
+        is_minimum_wage_earner: false,
+        outstanding_loan_balance_cents: 500000,
+    },
+    {
+        name: 'redundancy',
+        separation_type: 'REDUNDANCY',
+        monthly_basic_rate_cents: 6000000,
+        daily_rate_cents: 27586,
+        years_of_service: 5,
+        unpaid_days_worked_in_last_period: 12,
+        total_ytd_basic_earned_cents: 72000000,
+        unused_leave_days: 10,
+        prior_monetized_leave_days_in_year: 2,
+        ytd_taxable_compensation_cents: 70000000,
+        total_ytd_tax_withheld_cents: 12000000,
+        settled_tax_adjustment_cents: 0,
+        thirteenth_month_already_paid_cents: 0,
+        ytd_other_benefits_cents: 0,
+        is_minimum_wage_earner: false,
+        outstanding_loan_balance_cents: 0,
+    },
+    {
+        name: 'retrenchment',
+        separation_type: 'RETRENCHMENT',
+        monthly_basic_rate_cents: 3000000,
+        daily_rate_cents: 13793,
+        years_of_service: 2,
+        unpaid_days_worked_in_last_period: 0,
+        total_ytd_basic_earned_cents: 36000000,
+        unused_leave_days: 0,
+        prior_monetized_leave_days_in_year: 0,
+        ytd_taxable_compensation_cents: 36000000,
+        total_ytd_tax_withheld_cents: 4000000,
+        settled_tax_adjustment_cents: 0,
+        thirteenth_month_already_paid_cents: 3000000,
+        ytd_other_benefits_cents: 3000000,
+        is_minimum_wage_earner: false,
+        outstanding_loan_balance_cents: 0,
+    },
+    {
+        name: 'retirement',
+        separation_type: 'RETIREMENT',
+        monthly_basic_rate_cents: 8000000,
+        daily_rate_cents: 36781,
+        years_of_service: 20,
+        unpaid_days_worked_in_last_period: 15,
+        total_ytd_basic_earned_cents: 96000000,
+        unused_leave_days: 12,
+        prior_monetized_leave_days_in_year: 0,
+        ytd_taxable_compensation_cents: 94000000,
+        total_ytd_tax_withheld_cents: 18000000,
+        settled_tax_adjustment_cents: 0,
+        thirteenth_month_already_paid_cents: 0,
+        ytd_other_benefits_cents: 0,
+        is_minimum_wage_earner: false,
+        outstanding_loan_balance_cents: 0,
+        retiree_age: 65,
+        is_repeat_retirement_claim: false,
+        retirement_benefit_tax_treatment: 'EXEMPT',
+    },
+    {
+        name: 'disease',
+        separation_type: 'DISEASE',
+        monthly_basic_rate_cents: 2500000,
+        daily_rate_cents: 11494,
+        years_of_service: 1,
+        unpaid_days_worked_in_last_period: 4,
+        total_ytd_basic_earned_cents: 30000000,
+        unused_leave_days: 3,
+        prior_monetized_leave_days_in_year: 0,
+        ytd_taxable_compensation_cents: 28000000,
+        total_ytd_tax_withheld_cents: 2000000,
+        settled_tax_adjustment_cents: 0,
+        thirteenth_month_already_paid_cents: 0,
+        ytd_other_benefits_cents: 0,
+        is_minimum_wage_earner: false,
+        outstanding_loan_balance_cents: 100000,
+    },
+];
+
+for (const scenario of finalPays) {
+    let result = null;
+    let error = null;
+
+    try {
+        result = engine.calculateFinalPay({
+            separationType: scenario.separation_type,
+            monthlyBasicRateCents: BigInt(scenario.monthly_basic_rate_cents),
+            dailyRateCents: BigInt(scenario.daily_rate_cents),
+            yearsOfService: scenario.years_of_service,
+            unpaidDaysWorkedInLastPeriod: scenario.unpaid_days_worked_in_last_period,
+            totalYtdBasicEarnedCents: BigInt(scenario.total_ytd_basic_earned_cents),
+            unusedLeaveDays: scenario.unused_leave_days,
+            priorMonetizedLeaveDaysInYear: scenario.prior_monetized_leave_days_in_year,
+            ytdTaxableCompensationCents: BigInt(scenario.ytd_taxable_compensation_cents),
+            totalYtdTaxWithheldCents: BigInt(scenario.total_ytd_tax_withheld_cents),
+            settledTaxAdjustmentCents: BigInt(scenario.settled_tax_adjustment_cents),
+            thirteenthMonthAlreadyPaidCents: BigInt(scenario.thirteenth_month_already_paid_cents),
+            ytdOtherBenefitsCents: BigInt(scenario.ytd_other_benefits_cents),
+            isMinimumWageEarner: scenario.is_minimum_wage_earner,
+            outstandingLoanBalanceCents: BigInt(scenario.outstanding_loan_balance_cents),
+            retireeAge: scenario.retiree_age,
+            isRepeatRetirementClaim: scenario.is_repeat_retirement_claim,
+            retirementBenefitTaxTreatment: scenario.retirement_benefit_tax_treatment,
+        });
+    } catch (caught) {
+        error = caught.constructor.name;
+    }
+
+    const entry = { name: scenario.name, error };
+
+    if (result) {
+        entry.result = {
+            unpaid_salary_cents: stringOf(result.unpaidSalaryCents),
+            prorated_thirteenth_month_cents: stringOf(result.proratedThirteenthMonthCents),
+            monetized_leave_cents: stringOf(result.monetizedLeaveCents),
+            monetized_leave_exempt_cents: stringOf(result.monetizedLeaveExemptCents),
+            monetized_leave_taxable_cents: stringOf(result.monetizedLeaveTaxableCents),
+            separation_pay_cents: stringOf(result.separationPayCents),
+            taxable_separation_pay_cents: stringOf(result.taxableSeparationPayCents),
+            total_annual_taxable_compensation_cents: stringOf(result.totalAnnualTaxableCompensationCents),
+            total_annual_tax_due_cents: stringOf(result.totalAnnualTaxDueCents),
+            annual_tax_adjustment_cents: stringOf(result.annualTaxAdjustmentCents),
+            settled_tax_adjustment_cents: stringOf(result.settledTaxAdjustmentCents),
+            tax_adjustment_cents: stringOf(result.taxAdjustmentCents),
+            gross_final_pay_cents: stringOf(result.grossFinalPayCents),
+            outstanding_loan_deductions_cents: stringOf(result.outstandingLoanDeductionsCents),
+            final_withholding_tax_due_cents: stringOf(result.finalWithholdingTaxDueCents),
+            total_final_deductions_cents: stringOf(result.totalFinalDeductionsCents),
+            net_final_pay_cents: stringOf(result.netFinalPayCents),
+            signed_net_final_pay_cents: stringOf(result.signedNetFinalPayCents),
+            unfunded_deductions_cents: stringOf(result.unfundedDeductionsCents),
+            is_separation_pay_tax_exempt: result.isSeparationPayTaxExempt,
+            remarks: result.remarks,
+        };
+    }
+
+    golden.final_pays.push(entry);
 }
 
 const target = join(__dirname, 'golden.json');
