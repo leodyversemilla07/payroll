@@ -3,6 +3,7 @@ package payroll_test
 import (
 	"encoding/json"
 	"os"
+	"regexp"
 	"strconv"
 	"testing"
 	"time"
@@ -221,6 +222,30 @@ type golden struct {
 		ThirteenthMonthExcessTaxableCents   string `json:"thirteenth_month_excess_taxable_cents"`
 		TotalTaxableCompensationPartCents   string `json:"total_taxable_compensation_part_cents"`
 	} `json:"bir_2316"`
+
+	Bir1604C []struct {
+		Name    string `json:"name"`
+		Summary struct {
+			TaxYear                     int    `json:"tax_year"`
+			TotalEmployees              int    `json:"total_employees"`
+			Schedule71Count             int    `json:"schedule_71_count"`
+			Schedule72Count             int    `json:"schedule_72_count"`
+			TotalGrossCompensationCents string `json:"total_gross_compensation_cents"`
+			TotalNonTaxableCents        string `json:"total_non_taxable_cents"`
+			TotalTaxableCents           string `json:"total_taxable_cents"`
+			TotalTaxDueCents            string `json:"total_tax_due_cents"`
+			TotalTaxWithheldCents       string `json:"total_tax_withheld_cents"`
+			TotalRefundCents            string `json:"total_refund_cents"`
+			TotalPayableCents           string `json:"total_payable_cents"`
+		} `json:"summary"`
+		Dat string `json:"dat"`
+		Csv string `json:"csv"`
+	} `json:"bir_1604c"`
+
+	DoleReport []struct {
+		Name   string `json:"name"`
+		Report string `json:"report"`
+	} `json:"dole_report"`
 }
 
 // loadGolden reads the fixture the legacy engine produced.
@@ -704,4 +729,225 @@ func TestTheBir2316WorksheetMatchesTheLegacyEngine(t *testing.T) {
 			}
 		}
 	}
+}
+
+// alphalistInput rebuilds the alphalist of the fixture.
+func alphalistInput(t *testing.T) payroll.Bir1604CAlphalistInput {
+	t.Helper()
+
+	return payroll.Bir1604CAlphalistInput{
+		TaxYear: 2026,
+		Employer: payroll.Bir1604CEmployerProfile{
+			TIN:               "123-456-789",
+			BranchCode:        "0000",
+			RegisteredName:    "Sweldoph Payroll Solutions, Inc.",
+			RegisteredAddress: "2 Employer Street, Manila",
+			RDOCode:           "0102",
+		},
+		Schedule71: []payroll.Bir1604CSchedule71Employee{
+			{
+				SequenceNumber:                   1,
+				EmployeeNumber:                   "EMP-0001",
+				TIN:                              "123-456-789-000",
+				BranchCode:                       "0000",
+				LastName:                         "Dela Cruz",
+				FirstName:                        "Juan",
+				MiddleName:                       "Reyes",
+				Region:                           stringPointer("NCR"),
+				EmploymentStatus:                 stringPointer("REGULAR"),
+				PeriodFrom:                       "2026-01-01",
+				PeriodTo:                         "2026-12-31",
+				GrossCompensationCents:           3_600_000,
+				TotalNonTaxableCents:             450_000,
+				StatutoryContributionsCents:      450_000,
+				DeMinimisCents:                   150_000,
+				ThirteenthMonthExemptCents:       300_000,
+				OtherNonTaxableCents:             0,
+				TotalTaxableCents:                3_150_000,
+				BasicSalaryTaxableCents:          3_000_000,
+				ThirteenthMonthTaxableCents:      0,
+				OvertimeAndPremiumsTaxableCents:  150_000,
+				TaxDueAnnualCents:                120_000,
+				TaxWithheldPreviousEmployerCents: 0,
+				TaxWithheldPresentEmployerCents:  120_000,
+				TotalTaxWithheldCents:            120_000,
+				AdjustmentCents:                  0,
+				AdjustmentType:                   "ZERO",
+				SubstitutedFiling:                true,
+			},
+			{
+				SequenceNumber:                   2,
+				EmployeeNumber:                   "EMP-0002",
+				TIN:                              "987-654-321",
+				BranchCode:                       "0000",
+				LastName:                         "Santos, Jr.",
+				FirstName:                        "Maria",
+				Region:                           stringPointer("NCR"),
+				EmploymentStatus:                 stringPointer("REGULAR"),
+				PeriodFrom:                       "2026-01-01",
+				PeriodTo:                         "2026-12-31",
+				GrossCompensationCents:           1_200_000,
+				TotalNonTaxableCents:             100_000,
+				StatutoryContributionsCents:      100_000,
+				TotalTaxableCents:                1_100_000,
+				BasicSalaryTaxableCents:          1_100_000,
+				TaxDueAnnualCents:                0,
+				TaxWithheldPreviousEmployerCents: 50_000,
+				TotalTaxWithheldCents:            50_000,
+				AdjustmentCents:                  50_000,
+				AdjustmentType:                   "PAYABLE",
+			},
+			{
+				SequenceNumber:          3,
+				EmployeeNumber:          "EMP-0003",
+				LastName:                "Reyes",
+				FirstName:               "Ana",
+				Region:                  stringPointer(""),
+				EmploymentStatus:        stringPointer(""),
+				PeriodFrom:              "2026-01-01",
+				PeriodTo:                "2026-12-31",
+				GrossCompensationCents:  800_000,
+				TotalTaxableCents:       800_000,
+				BasicSalaryTaxableCents: 800_000,
+				AdjustmentCents:         25_000,
+				AdjustmentType:          "REFUND",
+			},
+		},
+		Schedule72: []payroll.Bir1604CSchedule72Employee{
+			{
+				SequenceNumber:              1,
+				EmployeeNumber:              "EMP-0004",
+				TIN:                         "456-789-012",
+				BranchCode:                  "0000",
+				LastName:                    "Bautista",
+				FirstName:                   "Jose",
+				Region:                      stringPointer("NCR"),
+				PeriodFrom:                  "2026-01-01",
+				PeriodTo:                    "2026-12-31",
+				DailyRateCents:              141_000,
+				GrossCompensationCents:      500_000,
+				TotalNonTaxableCents:        50_000,
+				BasicMweCents:               480_000,
+				OvertimePayMweCents:         20_000,
+				ThirteenthMonthExemptCents:  40_000,
+				DeMinimisCents:              10_000,
+				StatutoryContributionsCents: 50_000,
+				TotalTaxableCents:           450_000,
+				AdjustmentCents:             0,
+				AdjustmentType:              "ZERO",
+			},
+		},
+	}
+}
+
+func TestTheBir1604CAlphalistMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Bir1604C) == 0 {
+		t.Fatal("the fixture holds no alphalist cases")
+	}
+
+	for _, test := range fixture.Bir1604C {
+		input := alphalistInput(t)
+		summary := payroll.SummarizeBir1604CAlphalist(input)
+
+		comparisons := []struct {
+			name string
+			got  payroll.Centavos
+			want string
+		}{
+			{"the gross compensation", summary.TotalGrossCompensationCents, test.Summary.TotalGrossCompensationCents},
+			{"the non-taxable compensation", summary.TotalNonTaxableCents, test.Summary.TotalNonTaxableCents},
+			{"the taxable compensation", summary.TotalTaxableCents, test.Summary.TotalTaxableCents},
+			{"the tax due", summary.TotalTaxDueCents, test.Summary.TotalTaxDueCents},
+			{"the tax withheld", summary.TotalTaxWithheldCents, test.Summary.TotalTaxWithheldCents},
+			{"the refund", summary.TotalRefundCents, test.Summary.TotalRefundCents},
+			{"the payable", summary.TotalPayableCents, test.Summary.TotalPayableCents},
+		}
+
+		for _, comparison := range comparisons {
+			if want := cents(t, comparison.want); comparison.got != want {
+				t.Errorf("%s of %s is %d, expected %d", comparison.name, test.Name, comparison.got, want)
+			}
+		}
+
+		if summary.TotalEmployees != test.Summary.TotalEmployees {
+			t.Errorf("the head count of %s is %d, expected %d", test.Name, summary.TotalEmployees, test.Summary.TotalEmployees)
+		}
+
+		if summary.Schedule71Count != test.Summary.Schedule71Count {
+			t.Errorf("the head count of Schedule 7.1 of %s is %d, expected %d", test.Name, summary.Schedule71Count, test.Summary.Schedule71Count)
+		}
+
+		if summary.Schedule72Count != test.Summary.Schedule72Count {
+			t.Errorf("the head count of Schedule 7.2 of %s is %d, expected %d", test.Name, summary.Schedule72Count, test.Summary.Schedule72Count)
+		}
+
+		if dat := payroll.FormatBir1604CAlphalistDat(input); dat != test.Dat {
+			t.Errorf("the transmittal file of %s differs:\n%s\nexpected:\n%s", test.Name, dat, test.Dat)
+		}
+
+		if csv := payroll.FormatBir1604CAlphalistCsv(input); csv != test.Csv {
+			t.Errorf("the review copy of %s differs:\n%s\nexpected:\n%s", test.Name, csv, test.Csv)
+		}
+	}
+}
+
+func TestTheDoleReportMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.DoleReport) == 0 {
+		t.Fatal("the fixture holds no DOLE report cases")
+	}
+
+	for _, test := range fixture.DoleReport {
+		report := payroll.FormatDole13thMonthComplianceReport(payroll.DoleComplianceReportInput{
+			TaxYear:                 2026,
+			EstablishmentName:       "Sweldoph Payroll Solutions, Inc.",
+			RegisteredAddress:       "2 Employer Street, Manila",
+			NatureOfBusiness:        "Information Technology",
+			ContactPerson:           "Juan Dela Cruz",
+			ContactNumber:           "+63 2 8123 4567",
+			ContactTitle:            "General Manager",
+			ReportDate:              "2026-12-17",
+			ExcludedManagerialCount: 3,
+			BatchResult: payroll.ThirteenthMonthBatchResult{
+				TaxYear:                      2026,
+				TotalBenefitedEmployees:      2,
+				TotalThirteenthMonthPayCents: 750_000,
+				TotalTaxExemptCents:          750_000,
+				TotalTaxableExcessCents:      0,
+				EmployeeResults: []payroll.DoleBenefit{
+					{
+						EmployeeNumber:          "EMP-0001",
+						FullName:                "Juan Dela Cruz",
+						TotalBasicEarnedCents:   3_600_000,
+						ThirteenthMonthPayCents: 300_000,
+					},
+					{
+						EmployeeNumber:          "EMP-0002",
+						FullName:                "Maria Santos",
+						TotalBasicEarnedCents:   1_200_000,
+						ThirteenthMonthPayCents: 100_000,
+						IsProrated:              true,
+					},
+				},
+			},
+		})
+
+		// The day of the report is the day the report is written.
+		normalized := reportDatePattern.ReplaceAllString(report, "Date: <today>")
+
+		if normalized != test.Report {
+			t.Errorf("the report of %s differs:\n%s\nexpected:\n%s", test.Name, normalized, test.Report)
+		}
+	}
+}
+
+// reportDatePattern matches the day a report carries.
+var reportDatePattern = regexp.MustCompile(`Date: \d{4}-\d{2}-\d{2}`)
+
+// stringPointer reads a value of the fixture.
+func stringPointer(value string) *string {
+	return &value
 }

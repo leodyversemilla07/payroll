@@ -90,7 +90,12 @@ func fail(r *web.Request, err error) *web.Response {
 		return web.Fail(auth.DenyAsNotFound())
 	case errors.Is(err, services.ErrYearEndTaxYear):
 		return web.Invalid("year", err.Error())
-	case errors.Is(err, services.ErrYearEndEvidence):
+	case errors.Is(err, services.ErrWithholdingPeriod):
+		return web.Invalid("month", err.Error())
+	case errors.Is(err, services.ErrYearEndEvidence),
+		errors.Is(err, services.ErrWithholdingNoPayslips),
+		errors.Is(err, services.ErrAlphalist),
+		errors.Is(err, services.ErrDoleReport):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	default:
 		return web.Fail(err)

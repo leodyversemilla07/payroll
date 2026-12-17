@@ -68,6 +68,24 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                     >
                                         Year-end tax
                                     </Link>
+                                    <Link
+                                        href="/compliance/withholding"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        Withholding
+                                    </Link>
+                                    <Link
+                                        href="/compliance/bir-1604c"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        BIR 1604-C
+                                    </Link>
+                                    <Link
+                                        href="/compliance/dole-13th-month"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        13th-month report
+                                    </Link>
                                 </>
                             )}
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">

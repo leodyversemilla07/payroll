@@ -426,3 +426,119 @@ export type YearEndTaxWorksheet = {
         withheld_cents: number;
     } | null;
 };
+
+export type WithholdingSummary = {
+    taxable_period: string;
+    total_employees: number;
+    minimum_wage_earners_count: number;
+    gross_compensation_cents: number;
+    non_taxable_compensation_cents: number;
+    taxable_compensation_cents: number;
+    total_tax_withheld_cents: number;
+    remittance_deadline: string;
+};
+
+export type AlphalistEmployee71 = {
+    sequence_number: number;
+    employee_number: string;
+    tin: string;
+    last_name: string;
+    first_name: string;
+    middle_name: string;
+    region: string | null;
+    employment_status: string | null;
+    period_from: string;
+    period_to: string;
+    gross_compensation_cents: number;
+    total_non_taxable_cents: number;
+    statutory_contributions_cents: number;
+    de_minimis_cents: number;
+    thirteenth_month_exempt_cents: number;
+    other_non_taxable_cents: number;
+    total_taxable_cents: number;
+    basic_salary_taxable_cents: number;
+    thirteenth_month_taxable_cents: number;
+    overtime_and_premiums_taxable_cents: number;
+    tax_due_annual_cents: number;
+    tax_withheld_previous_employer_cents: number;
+    tax_withheld_present_employer_cents: number;
+    total_tax_withheld_cents: number;
+    adjustment_cents: number;
+    adjustment_type: string;
+    substituted_filing: boolean;
+};
+
+export type AlphalistEmployee72 = {
+    sequence_number: number;
+    employee_number: string;
+    tin: string;
+    last_name: string;
+    first_name: string;
+    middle_name: string;
+    region: string | null;
+    period_from: string;
+    period_to: string;
+    daily_rate_cents: number;
+    gross_compensation_cents: number;
+    total_non_taxable_cents: number;
+    basic_mwe_cents: number;
+    holiday_pay_mwe_cents: number;
+    overtime_pay_mwe_cents: number;
+    night_diff_mwe_cents: number;
+    hazard_pay_mwe_cents: number;
+    thirteenth_month_exempt_cents: number;
+    de_minimis_cents: number;
+    statutory_contributions_cents: number;
+    other_non_taxable_cents: number;
+    total_taxable_cents: number;
+    tax_due_annual_cents: number;
+    total_tax_withheld_cents: number;
+    adjustment_cents: number;
+    adjustment_type: string;
+};
+
+export type Alphalist = {
+    tax_year: number;
+    summary: {
+        tax_year: number;
+        total_employees: number;
+        schedule_71_count: number;
+        schedule_72_count: number;
+        total_gross_compensation_cents: number;
+        total_non_taxable_cents: number;
+        total_taxable_cents: number;
+        total_tax_due_cents: number;
+        total_tax_withheld_cents: number;
+        total_refund_cents: number;
+        total_payable_cents: number;
+    };
+    schedule_71: AlphalistEmployee71[];
+    schedule_72: AlphalistEmployee72[];
+    dat: string;
+    csv: string;
+    dat_filename: string;
+    csv_filename: string;
+};
+
+export type DoleReportBenefit = {
+    employee_number: string;
+    full_name: string;
+    total_basic_earned_cents: number;
+    thirteenth_month_pay_cents: number;
+    is_prorated: boolean;
+};
+
+export type DoleReport = {
+    tax_year: number;
+    batch: {
+        tax_year: number;
+        total_benefited_employees: number;
+        total_thirteenth_month_pay_cents: number;
+        total_tax_exempt_cents: number;
+        total_taxable_excess_cents: number;
+        employee_results: DoleReportBenefit[];
+    };
+    excluded_managerial_count: number;
+    report: string;
+    filename: string;
+};
