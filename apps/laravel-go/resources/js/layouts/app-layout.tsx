@@ -62,6 +62,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                     <Link href="/attendance" className="text-muted-foreground hover:text-foreground">
                                         Attendance
                                     </Link>
+                                    <Link
+                                        href="/compliance/year-end"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        Year-end tax
+                                    </Link>
                                 </>
                             )}
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">

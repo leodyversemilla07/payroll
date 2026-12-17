@@ -60,6 +60,15 @@ func ViewPayrollRuns() auth.Ability[models.User] {
 	}
 }
 
+// ViewCompliance allows the roles that may read the compliance records of
+// the organization: the year-end tax review, the remittance evidence, and
+// the certificates of the employees.
+func ViewCompliance() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.PayrollRoles))
+	}
+}
+
 // ViewTimekeeping allows the roles that may read the attendance of the
 // organization.
 func ViewTimekeeping() auth.Ability[models.User] {

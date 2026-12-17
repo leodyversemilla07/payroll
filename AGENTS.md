@@ -23,6 +23,7 @@ This repository is being migrated to the official Laravel for Go application sta
 - The Go port reads `services/payroll/testdata/golden.json`, a fixture the generator writes from the TypeScript engine. A change to either engine must regenerate the fixture and keep every amount equal.
 - Money is centavos in an `int64`. No float ever touches an amount.
 - The 13th-month release (`services.ExecuteThirteenthMonth`) prices itself on the basic pay the employees really earned: only the payslips of the disbursed regular cutoffs count, and their absences are not subtracted twice. A later release of the same year is a true-up that pays only what is still due.
+- The year-end tax review (`services.YearEndReviewQueue`) is a read-only queue: a blocked row never carries a figure, and a computed tax difference is never a payment.
 
 ## The transactions of the domain
 

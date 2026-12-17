@@ -132,13 +132,14 @@ func (ComplianceDocument) TableName() string {
 // not independent verification of an employment history. It maps the
 // "PriorEmployerDeclaration" table the legacy Prisma schema owns.
 type PriorEmployerDeclaration struct {
-	ID               string    `json:"id" db:"id"`
-	OrganizationID   string    `json:"organization_id" db:"organizationId"`
-	EmployeeID       string    `json:"employee_id" db:"employeeId"`
-	TaxYear          int       `json:"tax_year" db:"taxYear"`
-	HasPriorEmployer bool      `json:"has_prior_employer" db:"hasPriorEmployer"`
-	SourceReference  string    `json:"source_reference" db:"sourceReference"`
-	RecordedByID     string    `json:"recorded_by_id" db:"recordedById"`
+	ID               string `json:"id" db:"id"`
+	OrganizationID   string `json:"organization_id" db:"organizationId"`
+	EmployeeID       string `json:"employee_id" db:"employeeId"`
+	TaxYear          int    `json:"tax_year" db:"taxYear"`
+	HasPriorEmployer bool   `json:"has_prior_employer" db:"hasPriorEmployer"`
+	SourceReference  string `json:"source_reference" db:"sourceReference"`
+	RecordedByID     string `json:"recorded_by_id" db:"recordedById"`
+
 	Version          int       `json:"version" db:"version,default"`
 	SupersedesID     *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
 	CorrectionReason *string   `json:"correction_reason,omitempty" db:"correctionReason"`
@@ -147,6 +148,12 @@ type PriorEmployerDeclaration struct {
 
 	// Organization is the employer the declaration belongs to.
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
+
+	// RecordedBy is the user who recorded the evidence.
+	RecordedBy *User `json:"recorded_by,omitzero" model:"belongs_to,foreign_key=recordedById"`
+
+	// Employee is the employee the record belongs to.
+	Employee *Employee `json:"employee,omitzero" model:"belongs_to,foreign_key=employeeId"`
 }
 
 // TableName is the table the legacy Prisma schema owns.
@@ -172,14 +179,21 @@ type PreviousEmployerIncome struct {
 	TaxWithheldCents         int64     `json:"tax_withheld_cents" db:"taxWithheldCents"`
 	DocumentReference        string    `json:"document_reference" db:"documentReference"`
 	RecordedByID             string    `json:"recorded_by_id" db:"recordedById"`
-	Version                  int       `json:"version" db:"version,default"`
-	SupersedesID             *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
-	CorrectionReason         *string   `json:"correction_reason,omitempty" db:"correctionReason"`
-	ReviewedByID             *string   `json:"reviewed_by_id,omitempty" db:"reviewedById"`
-	CreatedAt                time.Time `json:"created_at" db:"createdAt"`
+
+	Version          int       `json:"version" db:"version,default"`
+	SupersedesID     *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
+	CorrectionReason *string   `json:"correction_reason,omitempty" db:"correctionReason"`
+	ReviewedByID     *string   `json:"reviewed_by_id,omitempty" db:"reviewedById"`
+	CreatedAt        time.Time `json:"created_at" db:"createdAt"`
+
+	// RecordedBy is the user who recorded the evidence.
+	RecordedBy *User `json:"recorded_by,omitzero" model:"belongs_to,foreign_key=recordedById"`
 
 	// Organization is the employer the record belongs to.
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
+
+	// Employee is the employee the record belongs to.
+	Employee *Employee `json:"employee,omitzero" model:"belongs_to,foreign_key=employeeId"`
 }
 
 // TableName is the table the legacy Prisma schema owns.
@@ -192,18 +206,21 @@ func (PreviousEmployerIncome) TableName() string {
 // debit or refund. It maps the "MonthlyTaxRemittanceEvidence" table the
 // legacy Prisma schema owns.
 type MonthlyTaxRemittanceEvidence struct {
-	ID                string    `json:"id" db:"id"`
-	OrganizationID    string    `json:"organization_id" db:"organizationId"`
-	TaxYear           int       `json:"tax_year" db:"taxYear"`
-	Month             int       `json:"month" db:"month"`
-	RemittedCents     int64     `json:"remitted_cents" db:"remittedCents"`
-	DocumentReference string    `json:"document_reference" db:"documentReference"`
-	RecordedByID      string    `json:"recorded_by_id" db:"recordedById"`
-	Version           int       `json:"version" db:"version,default"`
-	SupersedesID      *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
-	CorrectionReason  *string   `json:"correction_reason,omitempty" db:"correctionReason"`
-	ReviewedByID      *string   `json:"reviewed_by_id,omitempty" db:"reviewedById"`
-	CreatedAt         time.Time `json:"created_at" db:"createdAt"`
+	ID                string `json:"id" db:"id"`
+	OrganizationID    string `json:"organization_id" db:"organizationId"`
+	TaxYear           int    `json:"tax_year" db:"taxYear"`
+	Month             int    `json:"month" db:"month"`
+	RemittedCents     int64  `json:"remitted_cents" db:"remittedCents"`
+	DocumentReference string `json:"document_reference" db:"documentReference"`
+	RecordedByID      string `json:"recorded_by_id" db:"recordedById"`
+
+	// RecordedBy is the user who recorded the evidence.
+	RecordedBy       *User     `json:"recorded_by,omitzero" model:"belongs_to,foreign_key=recordedById"`
+	Version          int       `json:"version" db:"version,default"`
+	SupersedesID     *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
+	CorrectionReason *string   `json:"correction_reason,omitempty" db:"correctionReason"`
+	ReviewedByID     *string   `json:"reviewed_by_id,omitempty" db:"reviewedById"`
+	CreatedAt        time.Time `json:"created_at" db:"createdAt"`
 
 	// Organization is the employer the evidence belongs to.
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
@@ -229,14 +246,20 @@ type YearEndTaxSettlement struct {
 	SettlementDate          date.Date             `json:"settlement_date" db:"settlementDate"`
 	DocumentReference       string                `json:"document_reference" db:"documentReference"`
 	RecordedByID            string                `json:"recorded_by_id" db:"recordedById"`
-	Version                 int                   `json:"version" db:"version,default"`
-	SupersedesID            *string               `json:"supersedes_id,omitempty" db:"supersedesId"`
-	CorrectionReason        *string               `json:"correction_reason,omitempty" db:"correctionReason"`
-	ReviewedByID            *string               `json:"reviewed_by_id,omitempty" db:"reviewedById"`
-	CreatedAt               time.Time             `json:"created_at" db:"createdAt"`
+
+	// RecordedBy is the user who recorded the evidence.
+	RecordedBy       *User     `json:"recorded_by,omitzero" model:"belongs_to,foreign_key=recordedById"`
+	Version          int       `json:"version" db:"version,default"`
+	SupersedesID     *string   `json:"supersedes_id,omitempty" db:"supersedesId"`
+	CorrectionReason *string   `json:"correction_reason,omitempty" db:"correctionReason"`
+	ReviewedByID     *string   `json:"reviewed_by_id,omitempty" db:"reviewedById"`
+	CreatedAt        time.Time `json:"created_at" db:"createdAt"`
 
 	// Organization is the employer the settlement belongs to.
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
+
+	// Employee is the employee the record belongs to.
+	Employee *Employee `json:"employee,omitzero" model:"belongs_to,foreign_key=employeeId"`
 }
 
 // TableName is the table the legacy Prisma schema owns.
@@ -267,6 +290,12 @@ type Bir2316Issuance struct {
 
 	// Organization is the employer the certificate belongs to.
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
+
+	// IssuedBy is the user who issued the certificate.
+	IssuedBy *User `json:"issued_by,omitzero" model:"belongs_to,foreign_key=issuedById"`
+
+	// Employee is the employee the record belongs to.
+	Employee *Employee `json:"employee,omitzero" model:"belongs_to,foreign_key=employeeId"`
 }
 
 // TableName is the table the legacy Prisma schema owns.

@@ -183,6 +183,44 @@ type golden struct {
 		IsProrated            bool   `json:"is_prorated"`
 		MonthsWorked          int    `json:"months_worked"`
 	} `json:"thirteenth_month"`
+
+	Bir2316 []struct {
+		Name                                string `json:"name"`
+		Error                               string `json:"error"`
+		IsMwe                               bool   `json:"is_mwe"`
+		TotalBasicSalaryCents               string `json:"total_basic_salary_cents"`
+		TotalOvertimePayCents               string `json:"total_overtime_pay_cents"`
+		TotalHolidayPayCents                string `json:"total_holiday_pay_cents"`
+		TotalNightDiffPayCents              string `json:"total_night_diff_pay_cents"`
+		TotalDeMinimisBenefitsCents         string `json:"total_de_minimis_benefits_cents"`
+		TotalThirteenthMonthAndBonusesCents string `json:"total_thirteenth_month_and_bonuses_cents"`
+		TotalOtherTaxableAllowancesCents    string `json:"total_other_taxable_allowances_cents"`
+		TotalSssEmployeeShareCents          string `json:"total_sss_employee_share_cents"`
+		TotalPhilhealthEmployeeShareCents   string `json:"total_philhealth_employee_share_cents"`
+		TotalPagibigEmployeeShareCents      string `json:"total_pagibig_employee_share_cents"`
+		GrossCompensationIncomeCents        string `json:"gross_compensation_income_cents"`
+		TotalNonTaxableCompensationCents    string `json:"total_non_taxable_compensation_cents"`
+		TotalTaxableCompensationCents       string `json:"total_taxable_compensation_cents"`
+		TaxDueAnnualCents                   string `json:"tax_due_annual_cents"`
+		TotalTaxWithheldCents               string `json:"total_tax_withheld_cents"`
+		TaxAdjustmentCents                  string `json:"tax_adjustment_cents"`
+		RefundDueEmployeeCents              string `json:"refund_due_employee_cents"`
+		TaxPayableByEmployeeCents           string `json:"tax_payable_by_employee_cents"`
+		BasicMweCents                       string `json:"basic_mwe_cents"`
+		HolidayPayMweCents                  string `json:"holiday_pay_mwe_cents"`
+		OvertimePayMweCents                 string `json:"overtime_pay_mwe_cents"`
+		NightDiffMweCents                   string `json:"night_diff_mwe_cents"`
+		ThirteenthMonthExemptCents          string `json:"thirteenth_month_exempt_cents"`
+		DeMinimisBenefitsCents              string `json:"de_minimis_benefits_cents"`
+		StatutoryContributionsCents         string `json:"statutory_contributions_cents"`
+		BasicSalaryRegularCents             string `json:"basic_salary_regular_cents"`
+		OvertimePayTaxableCents             string `json:"overtime_pay_taxable_cents"`
+		HolidayPayTaxableCents              string `json:"holiday_pay_taxable_cents"`
+		NightDiffTaxableCents               string `json:"night_diff_taxable_cents"`
+		OtherTaxableAllowancesCents         string `json:"other_taxable_allowances_cents"`
+		ThirteenthMonthExcessTaxableCents   string `json:"thirteenth_month_excess_taxable_cents"`
+		TotalTaxableCompensationPartCents   string `json:"total_taxable_compensation_part_cents"`
+	} `json:"bir_2316"`
 }
 
 // loadGolden reads the fixture the legacy engine produced.
@@ -575,6 +613,95 @@ func TestTheThirteenthMonthMatchesTheLegacyEngine(t *testing.T) {
 			}
 		default:
 			t.Errorf("the fixture holds an unknown case %q", test.Kind)
+		}
+	}
+}
+
+func TestTheBir2316WorksheetMatchesTheLegacyEngine(t *testing.T) {
+	fixture := loadGolden(t)
+
+	if len(fixture.Bir2316) == 0 {
+		t.Fatal("the fixture holds no BIR 2316 cases")
+	}
+
+	for _, test := range fixture.Bir2316 {
+		result, err := payroll.GenerateBir2316Certificate(
+			2026,
+			"2026-12-16",
+			payroll.Bir2316EmployeeProfile{
+				EmployeeNumber:      "EMP-0001",
+				FirstName:           "Juan",
+				LastName:            "Dela Cruz",
+				MiddleName:          "Reyes",
+				TIN:                 "123-456-789-000",
+				ResidentialAddress:  "1 Main Street, Manila",
+				IsMinimumWageEarner: test.IsMwe,
+			},
+			payroll.Bir2316EmployerProfile{
+				RegisteredName:    "Sweldoph Payroll Solutions, Inc.",
+				TIN:               "123-456-789",
+				RDOCode:           "0102",
+				RegisteredAddress: "2 Employer Street, Manila",
+			},
+			payroll.Bir2316AnnualIncomeSummary{
+				TotalBasicSalaryCents:               cents(t, test.TotalBasicSalaryCents),
+				TotalOvertimePayCents:               cents(t, test.TotalOvertimePayCents),
+				TotalHolidayPayCents:                cents(t, test.TotalHolidayPayCents),
+				TotalNightDiffPayCents:              cents(t, test.TotalNightDiffPayCents),
+				TotalDeMinimisBenefitsCents:         cents(t, test.TotalDeMinimisBenefitsCents),
+				TotalThirteenthMonthAndBonusesCents: cents(t, test.TotalThirteenthMonthAndBonusesCents),
+				TotalOtherTaxableAllowancesCents:    cents(t, test.TotalOtherTaxableAllowancesCents),
+				TotalSssEmployeeShareCents:          cents(t, test.TotalSssEmployeeShareCents),
+				TotalPhilhealthEmployeeShareCents:   cents(t, test.TotalPhilhealthEmployeeShareCents),
+				TotalPagibigEmployeeShareCents:      cents(t, test.TotalPagibigEmployeeShareCents),
+				TotalTaxWithheldCents:               cents(t, test.TotalTaxWithheldCents),
+			},
+		)
+
+		if test.Error != "" {
+			if err == nil {
+				t.Errorf("the worksheet of %s was computed, expected the error %s", test.Name, test.Error)
+			}
+
+			continue
+		}
+
+		if err != nil {
+			t.Fatalf("the worksheet of %s could not be computed: %s", test.Name, err.Error())
+		}
+
+		comparisons := []struct {
+			name string
+			got  payroll.Centavos
+			want string
+		}{
+			{"the gross compensation", result.PartIVA.GrossCompensationIncomeCents, test.GrossCompensationIncomeCents},
+			{"the non-taxable compensation", result.PartIVA.TotalNonTaxableCompensationCents, test.TotalNonTaxableCompensationCents},
+			{"the taxable compensation", result.PartIVA.TotalTaxableCompensationCents, test.TotalTaxableCompensationCents},
+			{"the annual tax due", result.PartIVA.TaxDueAnnualCents, test.TaxDueAnnualCents},
+			{"the tax withheld", result.PartIVA.TotalTaxWithheldCents, test.TotalTaxWithheldCents},
+			{"the tax adjustment", result.PartIVA.TaxAdjustmentCents, test.TaxAdjustmentCents},
+			{"the refund due", result.PartIVA.RefundDueEmployeeCents, test.RefundDueEmployeeCents},
+			{"the tax payable", result.PartIVA.TaxPayableByEmployeeCents, test.TaxPayableByEmployeeCents},
+			{"the basic pay of a minimum wage earner", result.PartIVB.BasicMweCents, test.BasicMweCents},
+			{"the holiday pay of a minimum wage earner", result.PartIVB.HolidayPayMweCents, test.HolidayPayMweCents},
+			{"the overtime pay of a minimum wage earner", result.PartIVB.OvertimePayMweCents, test.OvertimePayMweCents},
+			{"the night differential of a minimum wage earner", result.PartIVB.NightDiffMweCents, test.NightDiffMweCents},
+			{"the tax-exempt 13th-month pay", result.PartIVB.ThirteenthMonthExemptCents, test.ThirteenthMonthExemptCents},
+			{"the de minimis benefits", result.PartIVB.DeMinimisBenefitsCents, test.DeMinimisBenefitsCents},
+			{"the statutory contributions", result.PartIVB.StatutoryContributionsCents, test.StatutoryContributionsCents},
+			{"the basic salary", result.PartIVC.BasicSalaryRegularCents, test.BasicSalaryRegularCents},
+			{"the taxable overtime pay", result.PartIVC.OvertimePayTaxableCents, test.OvertimePayTaxableCents},
+			{"the taxable holiday pay", result.PartIVC.HolidayPayTaxableCents, test.HolidayPayTaxableCents},
+			{"the taxable night differential", result.PartIVC.NightDiffTaxableCents, test.NightDiffTaxableCents},
+			{"the other taxable allowances", result.PartIVC.OtherTaxableAllowancesCents, test.OtherTaxableAllowancesCents},
+			{"the taxable 13th-month excess", result.PartIVC.ThirteenthMonthExcessTaxableCents, test.ThirteenthMonthExcessTaxableCents},
+		}
+
+		for _, comparison := range comparisons {
+			if want := cents(t, comparison.want); comparison.got != want {
+				t.Errorf("%s of %s is %d, expected %d", comparison.name, test.Name, comparison.got, want)
+			}
 		}
 	}
 }

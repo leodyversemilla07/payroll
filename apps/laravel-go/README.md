@@ -41,6 +41,7 @@ The domain schema is still owned by the legacy Prisma stack, so both application
 | Employees, their records, and their leave | `handlers/employees`, `handlers/leaves` |
 | The holiday calendar and the working patterns | `handlers/holidays` |
 | The payroll runs and the payslips | `handlers/payroll` |
+| The year-end tax review and the reconciliation worksheets | `handlers/compliance`, `services/yearendtax.go` |
 | The attendance of the employees | `handlers/timekeeping`, `services/attendance.go` |
 | The notifications of the signed-in user | `handlers/notifications` |
 | The statutory contributions, the withholding tax, the payslip arithmetic, the leave monetization, and the final pay | `services/payroll` |
@@ -85,6 +86,19 @@ The employer releases the 13th-month pay of a calendar year with `services.Execu
 - The PHP 90,000 annual bucket of the TRAIN law prices the release: the part that fits under the ceiling is tax-exempt, the overflow is taxable compensation, and the monthly withholding table takes the tax of the overflow. The de minimis excess and the bonuses of the year are counted against the bucket.
 - A release that follows another one of the same year is a true-up: it pays only what is still due, and the prior release must have been disbursed first. A release that repeats a cutoff never pays twice, and a cutoff with another payment date is refused.
 - The release carries no basic pay, no statutory contribution, and no loan amortization: a bonus is not subject to SSS, PhilHealth, or Pag-IBIG.
+
+### The year-end tax review
+
+The payroll staff reads the reconciliation of a tax year, and the worksheet of every employee of it:
+
+- `services.YearEndReviewQueue` builds the read-only review queue of a year: the employees with a payslip that was paid in the year, and the state of the reconciliation of each of them. A blocked row never carries a figure: a missing evidence is never read as a zero-tax employee.
+- `services.YearEndEmployeeWorksheet` computes the worksheet of one employee. The worksheet is an internal projection and not a BIR Form 2316: it must never be signed, filed, or sent to an employee as the form.
+- The monthly remittance evidence must agree with the payslips of the year. A month without evidence, a month whose evidence differs from the payslips, and a remittance of a month without a payroll are all reported and block the rows of the year.
+- The prior-employer declaration of the employee is part of the year. Without it, the row waits for a review.
+- The income of the previous employers joins the figures of the present employer in one graduated-table computation (RR 11-2018 §2.79). The prior taxable income is taken as stated: the previous employer applied its own PHP 90,000 cap, and it is never re-bucketed.
+- A computed difference is never a payment. A recorded settlement only covers what it really covered, so the remaining balance is derived live.
+
+The computation of the worksheet lives in `services/payroll/bir2316.go` and the golden fixture proves it against the TypeScript oracle.
 
 ### The payroll engine
 

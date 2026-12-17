@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/compliance"
 	"app/handlers/dashboard"
 	"app/handlers/employees"
 	"app/handlers/holidays"
@@ -67,6 +68,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/attendance/mine", timekeeping.Mine).Name("timekeeping.mine")
 		route.Get("/attendance/employee", timekeeping.Index).Name("timekeeping.index")
 		route.Get("/notifications", notifications.Index).Name("notifications.index")
+		route.Get("/compliance/year-end", compliance.Index).Name("compliance.year_end")
+		route.Get("/compliance/year-end/{employee}", compliance.Show).Name("compliance.year_end_employee")
 		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
 		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")
 		route.Post("/logout", sessions.Destroy).Name("logout")

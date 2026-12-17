@@ -317,3 +317,112 @@ export type RecentAttendanceRecord = {
     middle_name: string | null;
     last_name: string;
 };
+
+export type YearEndTaxRow = {
+    employee_id: string;
+    employee_number: string;
+    name: string;
+    status: string;
+    gross_cents: number | null;
+    taxable_cents: number | null;
+    tax_due_cents: number | null;
+    tax_withheld_cents: number | null;
+    unsettled_difference_cents: number | null;
+    remaining_difference_cents: number | null;
+    settlement_type: string | null;
+    settled_cents: number | null;
+    issuance_status: string | null;
+    issuance_freshness: string | null;
+    issued_at: string | null;
+    reason: string;
+};
+
+export type YearEndTaxReview = {
+    tax_year: number;
+    employee_count: number;
+    blocked_count: number;
+    balanced_count: number;
+    deficiency_review_count: number;
+    refund_review_count: number;
+    settled_count: number;
+    issued_count: number;
+    stale_issuance_count: number;
+    missing_remittance_months: number[];
+    mismatched_remittance_months: number[];
+    classified_tax_due_cents: number;
+    classified_tax_withheld_cents: number;
+    rows: YearEndTaxRow[];
+};
+
+export type YearEndTaxCertificate = {
+    tax_year: number;
+    is_mwe: boolean;
+    generated_date: string;
+    employee: {
+        employee_number: string;
+        first_name: string;
+        last_name: string;
+        middle_name: string;
+        tin: string;
+        residential_address: string;
+    };
+    employer: {
+        registered_name: string;
+        tin: string;
+        rdo_code: string;
+        registered_address: string;
+    };
+    part_iv_a: {
+        gross_compensation_income_cents: number;
+        total_non_taxable_compensation_cents: number;
+        total_taxable_compensation_cents: number;
+        tax_due_annual_cents: number;
+        total_tax_withheld_cents: number;
+        tax_adjustment_cents: number;
+        refund_due_employee_cents: number;
+        tax_payable_by_employee_cents: number;
+    };
+    part_iv_b: {
+        basic_mwe_cents: number;
+        holiday_pay_mwe_cents: number;
+        overtime_pay_mwe_cents: number;
+        night_diff_mwe_cents: number;
+        hazard_pay_mwe_cents: number;
+        thirteenth_month_exempt_cents: number;
+        de_minimis_benefits_cents: number;
+        statutory_contributions_cents: number;
+        other_non_taxable_cents: number;
+        total_non_taxable_compensation_cents: number;
+    };
+    part_iv_c: {
+        basic_salary_regular_cents: number;
+        overtime_pay_taxable_cents: number;
+        holiday_pay_taxable_cents: number;
+        night_diff_taxable_cents: number;
+        other_taxable_allowances_cents: number;
+        thirteenth_month_excess_taxable_cents: number;
+        total_taxable_compensation_cents: number;
+    };
+};
+
+export type YearEndTaxWorksheet = {
+    certificate: YearEndTaxCertificate;
+    document: string;
+    reconciliation_status: string;
+    remaining_difference_cents: number;
+    is_settled: boolean;
+    settlement: {
+        id: string;
+        settlement_type: string;
+        settled_cents: number;
+        settlement_date: string;
+        document_reference: string;
+    } | null;
+    prior_employer_totals: {
+        employer_count: number;
+        document_count: number;
+        gross_cents: number;
+        taxable_cents: number;
+        withheld_cents: number;
+    } | null;
+};
