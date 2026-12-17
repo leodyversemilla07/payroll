@@ -1,10 +1,16 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // WorkSchedule is the working pattern the employer's employees follow. It
 // maps the "WorkSchedule" table the legacy Prisma schema owns.
 type WorkSchedule struct {
+	model.Model
+
 	ID              string    `json:"id" db:"id"`
 	OrganizationID  string    `json:"organization_id" db:"organizationId"`
 	Name            string    `json:"name" db:"name"`

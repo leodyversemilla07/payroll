@@ -18,7 +18,7 @@ var DailyTimeRecord = factory.New(func(fake *factory.Faker) models.DailyTimeReco
 		CreatedAt:           fake.Now(),
 		UpdatedAt:           fake.Now(),
 	}
-}).For("employee", Employee)
+}).For(Employee, "employee")
 
 // Absent marks the day as absent.
 func Absent(_ *factory.Faker, record *models.DailyTimeRecord) {

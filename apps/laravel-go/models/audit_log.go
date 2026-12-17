@@ -4,11 +4,14 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 )
 
 // AuditLog is a record of an action a user took. It maps the "AuditLog" table
 // the legacy Prisma schema owns.
 type AuditLog struct {
+	model.Model
+
 	ID             string                  `json:"id" db:"id"`
 	OrganizationID string                  `json:"organization_id" db:"organizationId"`
 	UserID         string                  `json:"user_id" db:"userId"`

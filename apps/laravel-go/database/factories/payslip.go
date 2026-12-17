@@ -17,4 +17,4 @@ var Payslip = factory.New(func(fake *factory.Faker) models.Payslip {
 		CreatedAt:            fake.Now(),
 		UpdatedAt:            fake.Now(),
 	}
-}).For("payroll_run", PayrollRun).For("employee", Employee)
+}).For(PayrollRun, "payroll_run").For(Employee, "employee")

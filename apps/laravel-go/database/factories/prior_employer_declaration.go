@@ -18,4 +18,4 @@ var PriorEmployerDeclaration = factory.New(func(fake *factory.Faker) models.Prio
 		Version:          1,
 		CreatedAt:        fake.Now(),
 	}
-}).For("organization", Organization).For("employee", Employee).For("recorded_by", User)
+}).For(Organization, "organization").For(Employee, "employee").For(User, "recorded_by")

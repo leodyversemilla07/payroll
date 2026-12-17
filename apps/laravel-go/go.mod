@@ -7,7 +7,7 @@ ignore ./node_modules
 require (
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.12.0
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 	golang.org/x/crypto v0.59.0
 )
 

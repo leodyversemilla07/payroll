@@ -17,7 +17,7 @@ var HolidayCalendar = factory.New(func(fake *factory.Faker) models.HolidayCalend
 		CreatedAt: fake.Now(),
 		UpdatedAt: fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")
 
 // SpecialNonWorking creates a special non-working holiday.
 func SpecialNonWorking(_ *factory.Faker, holiday *models.HolidayCalendar) {

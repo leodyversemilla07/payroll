@@ -15,4 +15,4 @@ var Department = factory.New(func(fake *factory.Faker) models.Department {
 		CreatedAt: fake.Now(),
 		UpdatedAt: fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")

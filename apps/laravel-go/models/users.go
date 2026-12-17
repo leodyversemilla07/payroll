@@ -38,6 +38,19 @@ func (Users) FindForLogin(ctx context.Context, login string) (*User, error) {
 	return auth.Found(&user, err)
 }
 
+// FindByEmail returns the user with the given email address, or nil when no
+// account matches. A deactivated account is returned here on purpose: the
+// password of a dismissed employee can still be reset by an administrator,
+// and the reset never opens a session, because Find only returns an active
+// account.
+func (Users) FindByEmail(ctx context.Context, email string) (*User, error) {
+	user, err := model.Query[User]().
+		Where("email", "=", NormalizeEmail(email)).
+		First(ctx)
+
+	return auth.Found(&user, err)
+}
+
 // UpdatePassword stores the bcrypt hash of the user's new password.
 func (Users) UpdatePassword(ctx context.Context, user *User, hash string) error {
 	return model.Update(ctx, user, db.Values{

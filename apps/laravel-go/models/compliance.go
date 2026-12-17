@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 )
 
 // TaxCorrectionStatus is where a proposal for a correction of tax evidence
@@ -75,6 +76,8 @@ func (s *Bir2316Status) UnmarshalText(text []byte) error {
 // hold decimal strings, never JSON numbers for centavos. It maps the
 // "TaxEvidenceCorrection" table the legacy Prisma schema owns.
 type TaxEvidenceCorrection struct {
+	model.Model
+
 	ID                string                  `json:"id" db:"id"`
 	OrganizationID    string                  `json:"organization_id" db:"organizationId"`
 	EmployeeID        *string                 `json:"employee_id,omitempty" db:"employeeId"`

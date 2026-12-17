@@ -19,4 +19,4 @@ var MonthlyTaxRemittanceEvidence = factory.New(func(fake *factory.Faker) models.
 		Version:           1,
 		CreatedAt:         fake.Now(),
 	}
-}).For("organization", Organization).For("recorded_by", User)
+}).For(Organization, "organization").For(User, "recorded_by")

@@ -6,11 +6,14 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/mail"
+	"go.laravel.com/model"
 )
 
 // User is a portal account. It maps the "User" table the legacy Prisma schema
 // owns, so the columns keep their original names.
 type User struct {
+	model.Model
+
 	ID                  string     `json:"id" db:"id"`
 	OrganizationID      string     `json:"organization_id" db:"organizationId"`
 	EmployeeID          *string    `json:"employee_id,omitempty" db:"employeeId"`

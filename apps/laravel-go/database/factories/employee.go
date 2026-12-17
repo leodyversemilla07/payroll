@@ -36,7 +36,7 @@ var Employee = factory.New(func(fake *factory.Faker) models.Employee {
 		CreatedAt:          fake.Now(),
 		UpdatedAt:          fake.Now(),
 	}
-}).For("organization", Organization).For("branch", Branch).For("department", Department)
+}).For(Organization, "organization").For(Branch, "branch").For(Department, "department")
 
 // OnLeave puts the employee on leave.
 func OnLeave(_ *factory.Faker, employee *models.Employee) {

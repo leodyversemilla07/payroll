@@ -2,6 +2,8 @@ package models
 
 import (
 	"time"
+
+	"go.laravel.com/model"
 )
 
 // LoanType is the kind of a loan.
@@ -32,6 +34,8 @@ func (t *LoanType) UnmarshalText(text []byte) error {
 // the minor units of the peso. It maps the "EmployeeLoan" table the legacy
 // Prisma schema owns.
 type EmployeeLoan struct {
+	model.Model
+
 	ID                string     `json:"id" db:"id"`
 	EmployeeID        string     `json:"employee_id" db:"employeeId"`
 	LoanType          LoanType   `json:"loan_type" db:"loanType"`

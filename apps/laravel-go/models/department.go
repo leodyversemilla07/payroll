@@ -12,6 +12,8 @@ import (
 // Department is a unit of the employer. It maps the "Department" table the
 // legacy Prisma schema owns.
 type Department struct {
+	model.Model
+
 	ID             string    `json:"id" db:"id"`
 	OrganizationID string    `json:"organization_id" db:"organizationId"`
 	Name           string    `json:"name" db:"name"`

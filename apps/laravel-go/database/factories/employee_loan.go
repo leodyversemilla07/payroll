@@ -20,7 +20,7 @@ var EmployeeLoan = factory.New(func(fake *factory.Faker) models.EmployeeLoan {
 		CreatedAt:         fake.Now(),
 		UpdatedAt:         fake.Now(),
 	}
-}).For("employee", Employee)
+}).For(Employee, "employee")
 
 // Paid closes the loan.
 func Paid(_ *factory.Faker, loan *models.EmployeeLoan) {
@@ -42,4 +42,4 @@ var LoanPayment = factory.New(func(fake *factory.Faker) models.LoanPayment {
 		PaymentDate:       fake.Now(),
 		CreatedAt:         fake.Now(),
 	}
-}).For("loan", EmployeeLoan)
+}).For(EmployeeLoan, "loan")

@@ -4,11 +4,14 @@ import (
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 )
 
 // DailyTimeRecord is the attendance of an employee for one day. It maps the
 // "DailyTimeRecord" table the legacy Prisma schema owns.
 type DailyTimeRecord struct {
+	model.Model
+
 	ID                    string     `json:"id" db:"id"`
 	EmployeeID            string     `json:"employee_id" db:"employeeId"`
 	Date                  date.Date  `json:"date" db:"date"`

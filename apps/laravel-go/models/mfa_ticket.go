@@ -24,6 +24,8 @@ const MfaTicketSessionKey = "mfa_ticket"
 // password check and the second factor. It maps the "MfaTicket" table the
 // legacy Prisma schema owns.
 type MfaTicket struct {
+	model.Model
+
 	ID        string    `json:"id" db:"id"`
 	UserID    string    `json:"user_id" db:"userId"`
 	TokenHash string    `json:"-" db:"tokenHash"`

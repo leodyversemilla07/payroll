@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 )
 
 // PayrollStatus is where a payroll run stands.
@@ -82,6 +83,8 @@ func (c *BankCode) UnmarshalText(text []byte) error {
 // Philippine centavos, the minor units of the peso. It maps the "PayrollRun"
 // table the legacy Prisma schema owns.
 type PayrollRun struct {
+	model.Model
+
 	ID                     string         `json:"id" db:"id"`
 	OrganizationID         string         `json:"organization_id" db:"organizationId"`
 	CutoffSequence         CutoffSequence `json:"cutoff_sequence" db:"cutoffSequence"`

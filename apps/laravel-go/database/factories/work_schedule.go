@@ -18,4 +18,4 @@ var WorkSchedule = factory.New(func(fake *factory.Faker) models.WorkSchedule {
 		CreatedAt:       fake.Now(),
 		UpdatedAt:       fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")

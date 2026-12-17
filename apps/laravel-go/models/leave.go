@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 )
 
@@ -74,6 +75,8 @@ func (s *LeaveRequestStatus) UnmarshalText(text []byte) error {
 // LeavePolicy is the rule of a leave type. It maps the "LeavePolicy" table
 // the legacy Prisma schema owns.
 type LeavePolicy struct {
+	model.Model
+
 	ID                  string           `json:"id" db:"id"`
 	OrganizationID      string           `json:"organization_id" db:"organizationId"`
 	LeaveType           string           `json:"leave_type" db:"leaveType"`

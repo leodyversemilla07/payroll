@@ -15,7 +15,7 @@ var Notification = factory.New(func(fake *factory.Faker) models.Notification {
 		Body:      "An employee requested leave.",
 		CreatedAt: fake.Now(),
 	}
-}).For("organization", Organization).For("user", User)
+}).For(Organization, "organization").For(User, "user")
 
 // Read marks the notification as read.
 func Read(_ *factory.Faker, notification *models.Notification) {

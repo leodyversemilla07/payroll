@@ -16,4 +16,4 @@ var Branch = factory.New(func(fake *factory.Faker) models.Branch {
 		CreatedAt: fake.Now(),
 		UpdatedAt: fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")

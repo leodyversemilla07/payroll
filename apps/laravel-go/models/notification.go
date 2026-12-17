@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // NotificationType is the kind of a notification.
 type NotificationType string
@@ -30,6 +34,8 @@ func (t *NotificationType) UnmarshalText(text []byte) error {
 // Notification is a message for a user. It maps the "Notification" table the
 // legacy Prisma schema owns.
 type Notification struct {
+	model.Model
+
 	ID             string           `json:"id" db:"id"`
 	OrganizationID string           `json:"organization_id" db:"organizationId"`
 	UserID         string           `json:"user_id" db:"userId"`

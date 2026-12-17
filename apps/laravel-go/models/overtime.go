@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 )
 
 // OvertimeRequestStatus is where an overtime request stands.
@@ -31,6 +32,8 @@ func (s *OvertimeRequestStatus) UnmarshalText(text []byte) error {
 // OvertimeRequest is a request of an employee for overtime. It maps the
 // "OvertimeRequest" table the legacy Prisma schema owns.
 type OvertimeRequest struct {
+	model.Model
+
 	ID               string                `json:"id" db:"id"`
 	EmployeeID       string                `json:"employee_id" db:"employeeId"`
 	Date             date.Date             `json:"date" db:"date"`

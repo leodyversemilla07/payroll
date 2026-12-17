@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/date"
+	"go.laravel.com/model"
 )
 
 // DayType is how a day is treated for payroll and attendance.
@@ -33,6 +34,8 @@ func (d *DayType) UnmarshalText(text []byte) error {
 // HolidayCalendar is a holiday of the employer. It maps the "HolidayCalendar"
 // table the legacy Prisma schema owns.
 type HolidayCalendar struct {
+	model.Model
+
 	ID             string    `json:"id" db:"id"`
 	OrganizationID string    `json:"organization_id" db:"organizationId"`
 	Date           date.Date `json:"date" db:"date"`

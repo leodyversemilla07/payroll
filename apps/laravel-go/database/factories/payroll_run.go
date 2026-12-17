@@ -19,7 +19,7 @@ var PayrollRun = factory.New(func(fake *factory.Faker) models.PayrollRun {
 		CreatedAt:       fake.Now(),
 		UpdatedAt:       fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")
 
 // Disbursed marks the payroll run as paid.
 func Disbursed(_ *factory.Faker, run *models.PayrollRun) {

@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // EmploymentType is the employment type of an employee.
 type EmploymentType string
@@ -73,6 +77,8 @@ func (b *PayBasis) UnmarshalText(text []byte) error {
 // Employee is a person the employer pays. It maps the "Employee" table the
 // legacy Prisma schema owns.
 type Employee struct {
+	model.Model
+
 	ID                 string           `json:"id" db:"id"`
 	OrganizationID     string           `json:"organization_id" db:"organizationId"`
 	BranchID           string           `json:"branch_id" db:"branchId"`

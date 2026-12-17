@@ -1,10 +1,16 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // Organization is the employer every record belongs to. It maps the
 // "Organization" table the legacy Prisma schema owns.
 type Organization struct {
+	model.Model
+
 	ID                string    `json:"id" db:"id"`
 	Name              string    `json:"name" db:"name"`
 	TIN               string    `json:"tin" db:"tin"`

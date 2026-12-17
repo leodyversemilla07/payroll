@@ -22,7 +22,7 @@ var LeaveRequest = factory.New(func(fake *factory.Faker) models.LeaveRequest {
 		CreatedAt: fake.Now(),
 		UpdatedAt: fake.Now(),
 	}
-}).For("employee", Employee)
+}).For(Employee, "employee")
 
 // Approved approves the leave request.
 func Approved(_ *factory.Faker, request *models.LeaveRequest) {

@@ -2,6 +2,8 @@ package models
 
 import (
 	"time"
+
+	"go.laravel.com/model"
 )
 
 // AllowanceType is how an allowance is treated for tax.
@@ -59,6 +61,8 @@ func (c *DeMinimisCategory) UnmarshalText(text []byte) error {
 // centavos, the minor units of the peso, so no amount is ever a float. It
 // maps the "Compensation" table the legacy Prisma schema owns.
 type Compensation struct {
+	model.Model
+
 	ID                             string    `json:"id" db:"id"`
 	EmployeeID                     string    `json:"employee_id" db:"employeeId"`
 	BasicRateMonthlyCents          int64     `json:"basic_rate_monthly_cents" db:"basicRateMonthlyCents"`

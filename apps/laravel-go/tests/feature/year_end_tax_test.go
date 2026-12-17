@@ -80,8 +80,8 @@ func yearEndRemittance(t *testing.T, client *laraveltest.Client, organization mo
 	t.Helper()
 
 	remittance := client.Create(factories.MonthlyTaxRemittanceEvidence.
-		For("organization", organization).
-		For("recorded_by", recorder))
+		For(organization, "organization").
+		For(recorder, "recorded_by"))
 
 	if err := model.Update(client.Context(), &remittance, db.Values{
 		"taxYear":       2026,
@@ -99,9 +99,9 @@ func yearEndDeclaration(t *testing.T, client *laraveltest.Client, organization m
 	t.Helper()
 
 	client.Create(factories.PriorEmployerDeclaration.
-		For("organization", organization).
-		For("employee", employee).
-		For("recorded_by", recorder))
+		For(organization, "organization").
+		For(employee, "employee").
+		For(recorder, "recorded_by"))
 }
 
 func TestThePayrollStaffReadsTheYearEndTaxReview(t *testing.T) {

@@ -1,10 +1,16 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // Branch is a location of the employer. It maps the "Branch" table the legacy
 // Prisma schema owns.
 type Branch struct {
+	model.Model
+
 	ID             string    `json:"id" db:"id"`
 	OrganizationID string    `json:"organization_id" db:"organizationId"`
 	Name           string    `json:"name" db:"name"`

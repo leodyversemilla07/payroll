@@ -21,7 +21,7 @@ var User = factory.New(func(fake *factory.Faker) models.User {
 		CreatedAt:      fake.Now(),
 		UpdatedAt:      fake.Now(),
 	}
-}).For("organization", Organization)
+}).For(Organization, "organization")
 
 // SuperAdmin makes the user a super administrator.
 func SuperAdmin(_ *factory.Faker, user *models.User) {

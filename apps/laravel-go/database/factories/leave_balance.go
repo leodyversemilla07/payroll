@@ -19,7 +19,7 @@ var LeaveBalance = factory.New(func(fake *factory.Faker) models.LeaveBalance {
 		CreatedAt:    fake.Now(),
 		UpdatedAt:    fake.Now(),
 	}
-}).For("employee", Employee)
+}).For(Employee, "employee")
 
 // Vacation creates the vacation leave credit of an employee.
 func Vacation(_ *factory.Faker, balance *models.LeaveBalance) {

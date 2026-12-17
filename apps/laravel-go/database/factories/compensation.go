@@ -19,7 +19,7 @@ var Compensation = factory.New(func(fake *factory.Faker) models.Compensation {
 		CreatedAt:             fake.Now(),
 		UpdatedAt:             fake.Now(),
 	}
-}).For("employee", Employee)
+}).For(Employee, "employee")
 
 // MinimumWage makes the pay the minimum wage.
 func MinimumWage(_ *factory.Faker, compensation *models.Compensation) {
