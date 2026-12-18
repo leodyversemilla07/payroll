@@ -3,6 +3,19 @@
 How money moves from setup to payslips in this system. All paths below are
 enforced in code, not convention — see the referenced sources.
 
+## What the application does today
+
+The Laravel for Go application implements the money path of the workflow: the
+attendance of a cutoff, the calculation of the payslips, the lifecycle of the
+run, the 13th-month release, the leave workflow, and the compliance worksheets
+(the year-end review, the monthly withholding summary, the BIR 1604-C alphalist,
+and the DOLE 13th-month report).
+
+The stages that still wait for their port are marked **pending** below: the
+cutoff scheduler, the bank transmittal, the payslip PDFs, the compliance
+evidence write ledger, and the writes of the employees, the work schedules, the
+holidays, the loans, and the attendance.
+
 ## Run lifecycle
 
 ```mermaid
@@ -24,9 +37,11 @@ stateDiagram-v2
 
 Transitions: `APPROVE` only from `AUDITED`, `DISBURSE` only from `APPROVED`,
 `CANCEL` from `DRAFT`/`PROCESSING`/`AUDITED`/`APPROVED`
-(`apps/api/src/modules/payroll/payroll.service.ts:62`).
+(`services/payrollruns.go:254`, `services/payrollruns.go:323`,
+`services/payrollruns.go:393`).
 Conditional writes make concurrent transitions conflict instead of
-double-applying (`payroll.service.ts:273`, `payroll.service.ts:309`).
+double-applying: the status is written with a `WHERE` clause that names the
+status it replaces, and the affected-row count must be one.
 
 ## End-to-end flow
 
@@ -96,21 +111,29 @@ profiles, allowances, leave policies/credits, holiday calendar, and role
 assignments. Human operators are linked employee records; only the bootstrap
 system account stays unlinked.
 
+The organization, the branches, the departments, the employees, the work
+schedules, the holiday calendar, and the leave balances are **read-only** today
+(`handlers/employees`, `handlers/holidays`, `handlers/leaves`); the writes wait
+for their port.
+
 ### 1 · Continuous inputs
 - **DTR**: biometric CSV import with anomaly detection, manual entry, and
-  audited corrections (`timekeeping.service.ts`). Missing dates are never
-  invented — every weekday needs an explicit approved record.
-- **Leaves**: file → department-scoped approve/reject → credits debited;
-  withdraw, HR cancel-approved, SIL monetization, accrual/carryover.
-- **Loans**: enrollment with amortization terms; balances never negative.
+  audited corrections. Missing dates are never invented — every weekday needs
+  an explicit approved record (`services/attendance.go:152`,
+  `services/payroll/attendance.go:74`).
+- **Leaves**: file → department-scoped approve/reject → credits debited
+  (`services/leaves.go:63`, `services/leaves.go:136`); withdraw, HR
+  cancel-approved, SIL monetization, and accrual/carryover are pending.
+- **Loans**: enrollment with amortization terms; balances never negative. The
+  amortization of a run is implemented, the enrollment is pending.
 
 ### 2 · Cutoff cadence
 Semi-monthly periods derived in Asia/Manila civil time
-(`cutoff-scheduler.service.ts:47`). Readiness score blends run state, punch
-anomalies, and pending leaves; alerts name exactly what blocks the run.
+(`services/payrollruns.go` reads the period of the request; the automatic
+scheduler and its readiness score are **pending**).
 
 ### 3 · Trigger (maker)
-`executePayrollRun` (`payroll.service.ts:494`): duplicate-month guards,
+`services.ExecuteRun` (`services/payrollruns.go:106`): duplicate-month guards,
 first/second ordering rules, full-standard-cutoff shape for monthly pay,
 compensation-profile presence — all inside a serializable transaction with
 retry and an idempotency key, so replays return the existing run.
@@ -119,9 +142,10 @@ retry and an idempotency key, so replays return the existing run.
 Per active employee: approved attendance with paid-leave overlay, allowance
 resolution, loan eligibility and posting, second-cutoff tax base read from
 actual first-cutoff payslips, YTD ₱90,000 de minimis bucket, then
-`calculatePhilippinePayroll` (SSS/PhilHealth/Pag-IBIG on 1st cutoff,
-withholding tax on 2nd). Any unresolvable state aborts that employee with a
-named error — never a guessed number.
+`CalculatePhilippinePayroll` (`services/payroll/calculation.go:168`:
+SSS/PhilHealth/Pag-IBIG on 1st cutoff, withholding tax on 2nd). Any
+unresolvable state aborts that employee with a named error — never a guessed
+number.
 
 ### 5 · Checker and release
 Approve (different user enforced), disburse (irreversible), or cancel with
@@ -131,16 +155,24 @@ all users on disbursement).
 
 ### 6 · Outputs
 Payslip PDFs, run ZIP, self-service payslips, bank transmittal and BIR 1601-C
-evidence exports.
+evidence exports — **pending**. The monthly withholding summary is the working
+copy of the BIR 1601 return today (`services/withholding.go`).
 
 ### 7 · Year-end and compliance
 Versioned monthly remittance evidence, reconciliation preview, settlement
 recording, BIR 2316 issuance/voiding with PDFs, 1604-C alphalist, DOLE
 13th-month report, 13th-month true-up runs, and reviewed tax corrections.
 
+Today: the year-end review queue (`services/yearendtax.go:184`), the 13th-month
+release (`services/thirteenthmonth.go:69`), the BIR 1604-C alphalist
+(`services/alphalist.go`), and the DOLE 13th-month report
+(`services/dolereport.go`). The evidence write ledger and the BIR 2316
+issuance are pending.
+
 ## Invariants (hold at every stage)
 
-- Tenant isolation on every query (`organizationId` scoping).
+- Tenant isolation on every query (`organizationId` scoping); a record of
+  another organization is hidden as a 404, never as a 403.
 - Role enforcement in API and UI for all five roles.
 - No silent money movement: no invented attendance, no estimated tax base,
   no over-collection, no self-approval, no post-disbursement edits.

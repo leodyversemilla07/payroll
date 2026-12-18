@@ -1,0 +1,59 @@
+# The architecture and the rules of the repository
+
+The guide of the framework lives in [AGENTS.md](../AGENTS.md): it is the guide of the Laravel for Go starter kit, unchanged. This document holds the rules of **this** project.
+
+## The rules
+
+- Follow the official application structure: resource-oriented `handlers/`, `models/`, `actions/`, `jobs/`, `workflows/`, `events/`, `listeners/`, framework migrations, policies, and Inertia pages. Do not introduce custom repository/use-case layers or parallel framework conventions.
+- Keep the shadcn starter's UI SDK components and theme as the frontend baseline. Add components through the shadcn CLI and review the generated files.
+- Consult the exact documentation bundled with the installed `go.laravel.com` version before using a framework API. Never infer Laravel Go APIs from Laravel PHP.
+- Money is centavos in an `int64`. No float ever touches an amount.
+
+## The schema
+
+The Laravel Go migrations own the schema of the domain. They are written idempotently (`create table if not exists`, `do $$ … exception when duplicate_object`), so they also apply to a database that already holds the tables of the legacy stack, and they build a whole database from nothing on a virgin one.
+
+The Go baseline was verified column by column against the Prisma schema of the legacy stack — the column set, the types, the check constraints, the unique and index names, and the order of the labels of the PostgreSQL enums. `tests/feature/schema_test.go` keeps the whole domain honest.
+
+## The payroll engine
+
+`packages/payroll-engine` was the oracle of the Go port: it had run every payroll the employer ever paid. It is gone now, and `services/payroll` is the engine.
+
+The proof of the port is the golden fixture at `services/payroll/testdata/golden.json`: the legacy TypeScript engine produced it over a wide range of inputs, and the Go tests compare every amount with it. A change to the engine must keep every amount equal.
+
+- The 13th-month release (`services.ExecuteThirteenthMonth`) prices itself on the basic pay the employees really earned: only the payslips of the disbursed regular cutoffs count, and their absences are not subtracted twice. A later release of the same year is a true-up that pays only what is still due.
+- The year-end tax review (`services.YearEndReviewQueue`) is a read-only queue: a blocked row never carries a figure, and a computed tax difference is never a payment.
+
+## The transactions of the domain
+
+The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
+
+A caller that already holds a transaction keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint. The test harness wraps every test in such a transaction.
+
+A conflict of the database is retried three times, the way the legacy stack retried its payroll transactions. The work inside a transaction must therefore be free of side effects that cannot safely repeat.
+
+## The writes of the framework
+
+- `model.Update` writes only the values that differ from the model it holds. Set the value on the model after the write, or use `db.Table(...).Update(...)` when the write must happen whatever the model holds.
+- A write that filters on a joined table needs a subquery: `db.Table("LoanPayment").WhereIn("payslipId", db.Table("Payslip").Select("id").Where(...))`. The framework refuses an update or a delete that carries a join.
+- The Go 1.27 compiler hides a package-level declaration named `Manila`, and every later name that starts with it, from the packages that import it. The time zone of the Philippines is therefore `services.Philippine`, and its helpers are `PhilippineToday`, `PhilippineDate`, and `PhilippineYear`.
+
+## The local services
+
+There is no Docker in this project. The services run natively:
+
+- **PostgreSQL** — the database. `scripts/start-local-db.ps1` starts the PostgreSQL of WSL and waits for it; `scripts/configure-wsl-postgres.sh` configures it the first time.
+- **Redis** — the cache and the queues. The queue lives in its own Redis database, so clearing the cache never erases pending jobs.
+
+## The verification
+
+```bash
+gofmt -w .
+go test ./...
+go vet ./...
+npm run types:check
+npm run check
+npm run build
+```
+
+The CI runs the same checks, and it applies every migration to a virgin database to prove that the schema builds from nothing.

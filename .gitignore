@@ -16,13 +16,9 @@ coverage
 **/test-results-live/
 **/playwright-report/
 
-# next.js
-.next/
-out/
-
 # production
-build
-dist
+/public/build
+/dist
 
 # turbo
 .turbo
@@ -31,6 +27,21 @@ dist
 .DS_Store
 *.pem
 .freebuff/
+Thumbs.db
+
+# The local editors and the agents
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vite
+/.vscode
+/.zed
+
+# The compiled server of the development hot reloader
+/app
+/app.exe
+/bootstrap/ssr
 
 # debug
 npm-debug.log*
@@ -39,10 +50,12 @@ yarn-error.log*
 .pnpm-debug.log*
 pi-durable-scratch/
 scratch/
-/.agents/
-.pi/
+/.pi/
 skills-lock.json
 
+# The local agent skills of the machine are not part of the repository.
+/.agents/skills/migrate-radix-to-base/
+/.agents/skills/shadcn/
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -55,12 +68,11 @@ skills-lock.json
 *.tsbuildinfo
 next-env.d.ts
 
-# Next.js auto-generated docs
-apps/web/AGENTS.md
-apps/web/CLAUDE.md
-
 # Video recordings
 recordings/
 
-# Local object-storage fallback (StorageService writes here when S3 is unset)
+# The documents and the local object-storage fallback live here.
 /storage/
+/public/hot
+/storage/framework/air
+/storage/framework/air-queue

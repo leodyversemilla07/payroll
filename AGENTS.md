@@ -1,61 +1,48 @@
-# Payroll Application
+# Laravel for Go Application
 
-This repository is being migrated to the official Laravel for Go application stack. The migration target is a standard Laravel Go application using Inertia, React, and the official `shadcn/laravel-starter-kits/go-react` starter.
+This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
 
-## Laravel Go is the canonical target
+## Project Layout
 
-- Treat `apps/laravel-go` as the canonical application during the strangler-migration phase.
-- Follow its `AGENTS.md` and the bundled `.agents/skills/` for all Laravel Go work.
-- Consult the exact documentation bundled with the installed `go.laravel.com` version before using a framework API. Never infer Laravel Go APIs from Laravel PHP.
-- Follow the official application structure: resource-oriented `handlers/`, `models/`, `actions/`, `jobs/`, `workflows/`, `events/`, `listeners/`, framework migrations, policies, and Inertia pages.
-- Do not introduce custom repository/use-case layers or parallel framework conventions.
-- Keep the shadcn starter's UI SDK components and theme as the frontend baseline. Add components through the shadcn CLI and review the generated files.
+- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
+- `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
+- `handlers/` — Request handler packages organized by resource.
+- `models/` — Database models (and `CurrentUser`).
+- `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
+- `commands/` — Console commands and scheduled tasks.
+- `jobs/` — Queued jobs.
+- `events/` & `listeners/` — Application events and listeners.
+- `database/` — Migrations, seeders, and factories.
+- `resources/js/pages/` — Inertia React page components.
+- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 
-## Schema ownership during the migration
+## Commands
 
-- Prisma still owns the domain schema. The Laravel Go models map the existing tables and columns, and the domain statements in its migrations are idempotent, so they do nothing on a database Prisma already migrated.
-- Do not let the two schema owners drift: a change to a domain table belongs in `packages/db/prisma/schema.prisma` first, and reaches Laravel Go through the baseline migrations.
-- The framework's own tables (sessions, cache, jobs) belong to Laravel Go.
+- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
+- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
+- Vet Go: `go vet ./...`
+- Format Go: `gofmt -w .`
+- Typecheck frontend: `npm run types:check`
+- Lint/format frontend: `npm run check` / `npm run check:fix`
+- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
-## The payroll engine
+## Conventions
 
-- `packages/payroll-engine` is the oracle of the Go port in `apps/laravel-go/services/payroll`. It has run every payroll the employer ever paid.
-- The Go port reads `services/payroll/testdata/golden.json`, a fixture the generator writes from the TypeScript engine. A change to either engine must regenerate the fixture and keep every amount equal.
-- Money is centavos in an `int64`. No float ever touches an amount.
-- The 13th-month release (`services.ExecuteThirteenthMonth`) prices itself on the basic pay the employees really earned: only the payslips of the disbursed regular cutoffs count, and their absences are not subtracted twice. A later release of the same year is a true-up that pays only what is still due.
-- The year-end tax review (`services.YearEndReviewQueue`) is a read-only queue: a blocked row never carries a figure, and a computed tax difference is never a payment.
+- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use the `writing-laravel-go-apps` skill to locate and read the exact Markdown docs for the installed `go.laravel.com` version.
+- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's authorization policy alongside the model (or in `policies/` if the project uses one), and group small sets of events or listeners together rather than splitting every type into its own file.
+- Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
+- Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
+- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
 
-## The transactions of the domain
+## Skills
 
-- The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `apps/laravel-go/services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
-- A caller that already holds a transaction keeps the level of that transaction, because PostgreSQL refuses a level change inside a savepoint. The test harness wraps every test in such a transaction.
-- A conflict of the database is retried three times, the way the legacy stack retried its payroll transactions. The work inside a transaction must therefore be free of side effects that cannot safely repeat.
+Load the relevant skill under `.agents/skills/` when working on these areas:
 
-## The writes of the framework
-
-- `model.Update` writes only the values that differ from the model it holds. Set the value on the model after the write, or use `db.Table(...).Update(...)` when the write must happen whatever the model holds.
-- A write that filters on a joined table needs a subquery: `db.Table("LoanPayment").WhereIn("payslipId", db.Table("Payslip").Select("id").Where(...))`. The framework refuses an update or a delete that carries a join.
-- The Go 1.27 compiler hides a package-level declaration named `Manila`, and every later name that starts with it, from the packages that import it. The time zone of the Philippines is therefore `services.Philippine`, and its helpers are `PhilippineToday`, `PhilippineDate`, and `PhilippineYear`.
-
-## Legacy application
-
-- `apps/web`, `apps/api`, `packages/db`, `packages/payroll-engine`, and `packages/ui` are the legacy Next.js/NestJS/tRPC/Prisma implementation.
-- Keep the legacy application working while domains are migrated incrementally.
-- Do not add new features to the legacy implementation unless required for parity or rollback.
-- When changing legacy Next.js code, read the relevant guide in `node_modules/next/dist/docs/` first. Next.js 16 has breaking changes and its APIs must not be assumed from earlier versions.
-
-## Verification
-
-Use the official Laravel Go checks for the new application:
-
-```bash
-cd apps/laravel-go
-go test ./...
-go vet ./...
-gofmt -w .
-pnpm types:check
-pnpm check
-pnpm build
-```
-
-Preserve the legacy repository checks until the legacy stack is removed.
+- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
+- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
+- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
+- `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
+- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
+- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
+- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.

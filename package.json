@@ -1,42 +1,48 @@
 {
-  "name": "payroll",
-  "version": "0.0.1",
-  "private": true,
-  "scripts": {
-    "build": "turbo build",
-    "dev": "turbo dev",
-    "db:start": "powershell -ExecutionPolicy Bypass -File scripts/start-local-db.ps1",
-    "db:seed": "pnpm --filter @workspace/db db:seed && pnpm --filter @workspace/db exec tsx prisma/seed-demo-users.ts",
-    "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down",
-    "auth:bootstrap": "pnpm build && pnpm --filter @workspace/api auth:bootstrap:prod",
-    "db:migrate:deploy": "pnpm --filter @workspace/db db:migrate:deploy",
-    "db:verify:schema": "pnpm --filter @workspace/db db:verify:schema",
-    "lint": "biome lint .",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
-    "check": "biome check .",
-    "check:write": "biome check --write .",
-    "test": "turbo test",
-    "test:e2e": "pnpm --filter @workspace/api test:e2e",
-    "test:smoke": "pnpm build && pnpm --filter @workspace/api test:smoke",
-    "typecheck": "turbo typecheck",
-    "record:showcase": "node scripts/record-showcase.mjs",
-    "laravel:dev": "pnpm --dir apps/laravel-go dev",
-    "laravel:build": "pnpm --dir apps/laravel-go build",
-    "laravel:check": "pnpm --dir apps/laravel-go check",
-    "laravel:typecheck": "pnpm --dir apps/laravel-go types:check",
-    "laravel:test": "pnpm --dir apps/laravel-go test",
-    "laravel:vet": "pnpm --dir apps/laravel-go vet"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.5.14",
-    "@workspace/typescript-config": "workspace:*",
-    "turbo": "^2.11.4",
-    "typescript": "^5.9.3"
-  },
-  "packageManager": "pnpm@12.7.0",
-  "engines": {
-    "node": ">=24.11.0 <25"
-  }
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
+        "dev:server": "go run github.com/air-verse/air@v1.67.4",
+        "dev:queue": "go run github.com/air-verse/air@v1.67.4 -tmp_dir storage/framework/air-queue -build.args_bin queue:work",
+        "dev:vite": "vp dev",
+        "build": "vp build",
+        "build:ssr": "vp build && vp build --ssr",
+        "ssr": "node bootstrap/ssr/app.js",
+        "types:check": "tsc --noEmit",
+        "check": "vp check",
+        "check:fix": "vp check --fix"
+    },
+    "dependencies": {
+        "@inertiajs/react": "^3.8.0",
+        "@inertiajs/vite": "^3.8.0",
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@ui-sdk/core": "^0.1.0-beta.25",
+        "@ui-sdk/react": "^0.1.0-beta.25",
+        "@vitejs/plugin-react": "^6.1.1",
+        "class-variance-authority": "^0.7.1",
+        "cn": "^0.5.2",
+        "lucide-react": "^0.475.0",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "tailwindcss": "^4.3.3",
+        "tw-animate-css": "^1.5.0",
+        "typescript": "^5.9.3",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "devDependencies": {
+        "@types/node": "^22.13.5",
+        "concurrently": "^10.0.6",
+        "laravel-vite-plugin": "^3.2.0",
+        "shadcn": "^4.24.1",
+        "vite-plus": "1.8.0"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "engines": {
+        "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+    }
 }
