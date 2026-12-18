@@ -50,6 +50,7 @@ go run . queue:work         # the worker of the queues
 | The registration of the employees and their compensation profile | `handlers/employees/writes.go`, `services/employees.go` |
 | The notifications of the user | `handlers/notifications` |
 | The holiday calendar and the work schedules | `handlers/holidays` |
+| The writing of the holiday calendar and of the working patterns | `services/holidays.go`, `services/workschedules.go` |
 | The leave balances and the leave requests | `handlers/leaves` |
 | The attendance of the employees | `handlers/timekeeping` |
 | The loans and their amortization | `handlers/loans` |

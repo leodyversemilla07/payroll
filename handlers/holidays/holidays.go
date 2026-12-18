@@ -92,8 +92,9 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Holidays/Index", inertia.Props{
-		"holidays": holidays,
-		"year":     filters.Year,
+		"holidays":   holidays,
+		"year":       filters.Year,
+		"can_manage": user.Role.IsIn(models.HRRoles),
 	})
 }
 
@@ -113,7 +114,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(auth.DenyAsNotFound())
 	}
 
-	return inertia.Render("Holidays/Show", inertia.Props{"holiday": holiday})
+	return inertia.Render("Holidays/Show", inertia.Props{
+		"holiday":    holiday,
+		"can_manage": user.Role.IsIn(models.HRRoles),
+	})
 }
 
 // Schedule is a working pattern of the employer.
@@ -152,5 +156,8 @@ func WorkSchedules(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("WorkSchedules/Index", inertia.Props{"schedules": schedules})
+	return inertia.Render("WorkSchedules/Index", inertia.Props{
+		"schedules":  schedules,
+		"can_manage": user.Role.IsIn(models.HRRoles),
+	})
 }

@@ -19,3 +19,10 @@ var WorkSchedule = factory.New(func(fake *factory.Faker) models.WorkSchedule {
 		UpdatedAt:       fake.Now(),
 	}
 }).For(Organization, "organization")
+
+// DefaultWorkSchedule is the standard Monday to Friday pattern of an
+// organization.
+func DefaultWorkSchedule(_ *factory.Faker, schedule *models.WorkSchedule) {
+	schedule.Name = "The standard pattern"
+	schedule.IsDefault = true
+}

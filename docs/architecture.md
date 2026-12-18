@@ -50,6 +50,17 @@ The employee and the compensation profile are written together (`services/employ
 - The email of an employee is unique in the organization, and the branch, the department, and the work schedule must belong to it.
 - The number of an employee is written once: the numbers of the employees who left stay unchanged.
 
+## The holiday calendar and the working patterns
+
+The holiday calendar and the working patterns are written (`services/holidays.go`, `services/workschedules.go`).
+
+- A holiday carries the kind of day the payroll understands: a regular holiday, a special non-working day, a special working day, or a double holiday. The date of a holiday is never changed: a holiday that moved is another holiday.
+- The organization never holds two holidays on the same date.
+- The national holidays of a year are computed: the Easter feasts come from the anonymous Gregorian algorithm, and the National Heroes Day is the last Monday of August. The dates the organization already configured are left alone, so the calendar is never written twice.
+- The working patterns are written with the days and the hours they hold, and the divisor is one of the three the payroll accepts: 261 for a five-day week, 313 for a six-day week, and 365 for a continuous operation. The break of a shift is always shorter than the shift.
+- The organization never holds two default working patterns: the demotion of the old default and the promotion of the new one happen in the same transaction.
+- A working pattern the employees still follow is never removed, and the employees of another organization never join a schedule of this one.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
@@ -60,7 +71,7 @@ A conflict of the database is retried three times, the way the legacy stack retr
 
 ## The writes of the framework
 
-- `model.Update` writes only the values that differ from the model it holds. Set the value on the model after the write, or use `db.Table(...).Update(...)` when the write must happen whatever the model holds.
+- `model.Update` writes only the values that differ from the model it holds. The values travel in the `db.Values` of the call, and the model must still hold the old value when the call is made: a value the model already holds is never written. The framework reads the row back into the model after the write. Use `db.Table(...).Update(...)` when the write must happen whatever the model holds.
 - A write that filters on a joined table needs a subquery: `db.Table("LoanPayment").WhereIn("payslipId", db.Table("Payslip").Select("id").Where(...))`. The framework refuses an update or a delete that carries a join.
 - The Go 1.27 compiler hides a package-level declaration named `Manila`, and every later name that starts with it, from the packages that import it. The time zone of the Philippines is therefore `services.Philippine`, and its helpers are `PhilippineToday`, `PhilippineDate`, and `PhilippineYear`.
 
