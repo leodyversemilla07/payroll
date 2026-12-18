@@ -159,6 +159,17 @@ The document of a payslip is rendered (`services/payslippdf.go`).
 - The staff download the payslips of the organization; a department manager only downloads the payslips of the department they manage.
 - A payslip of another organization is never found.
 
+## The document of the year-end tax worksheet
+
+The worksheet of an employee is drawn as a document (`services/bir2316pdf.go`).
+
+- The document is an internal reconciliation worksheet. It is not a BIR Form 2316, it is not a certificate of tax withheld, and it is not a proof that any tax was remitted.
+- The figures come from the payslips that were disbursed and from the evidence that was recorded. A source reference is an attestation, not a verified document.
+- The worksheet is only drawn when the year reconciles: a missing classification, an unclassified benefit, or a difference against the recorded payslips stops the document.
+- The document is written to the documents disk.
+- The staff download the worksheet; the employees never do.
+- An employee of another organization is never found.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

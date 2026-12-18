@@ -105,6 +105,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/compliance/year-end/corrections/{correction}/review", compliance.ReviewCorrection).Name("compliance.correction_review")
 		route.Post("/compliance/year-end/remittances", compliance.StoreRemittance).Name("compliance.remittance")
 		route.Get("/compliance/year-end/{employee}", compliance.Show).Name("compliance.year_end_employee")
+		route.Get("/compliance/year-end/{employee}/bir-2316.pdf", compliance.Bir2316PDF).Name("compliance.year_end_bir_2316")
 		route.Get("/compliance/year-end/{employee}/evidence", compliance.Evidence).Name("compliance.evidence")
 		route.Post("/compliance/year-end/{employee}/declaration", compliance.StoreDeclaration).Name("compliance.declaration")
 		route.Post("/compliance/year-end/{employee}/previous-income", compliance.StorePreviousIncome).Name("compliance.previous_income")

@@ -39,12 +39,28 @@ export default function YearEndTaxShow() {
                             </p>
                         </div>
 
-                        <Link
-                            href={`/compliance/year-end?year=${year}`}
-                            className={buttonVariants({ variant: 'outline' })}
-                        >
-                            Back to the review
-                        </Link>
+                        <div className="flex flex-wrap gap-2">
+                            <a
+                                href={
+                                    '/compliance/year-end/' +
+                                    certificate.employee.employee_number +
+                                    '/bir-2316.pdf?year=' +
+                                    year
+                                }
+                                className={buttonVariants()}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                The worksheet as a document
+                            </a>
+
+                            <Link
+                                href={`/compliance/year-end?year=${year}`}
+                                className={buttonVariants({ variant: 'outline' })}
+                            >
+                                Back to the review
+                            </Link>
+                        </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
