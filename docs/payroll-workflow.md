@@ -122,7 +122,9 @@ the working patterns are written too (`services/holidays.go`,
 - **DTR**: biometric CSV import with anomaly detection, manual entry, and
   audited corrections. Missing dates are never invented — every weekday needs
   an explicit approved record (`services/attendance.go:152`,
-  `services/payroll/attendance.go:74`).
+  `services/payroll/attendance.go:74`). The punches, the corrections, and the
+  import are implemented (`services/attendancewrites.go`,
+  `services/payroll/biometrics.go`).
 - **Leaves**: file → department-scoped approve/reject → credits debited
   (`services/leaves.go:63`, `services/leaves.go:136`); withdraw, HR
   cancel-approved, SIL monetization, and accrual/carryover are pending.

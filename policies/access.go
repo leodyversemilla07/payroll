@@ -132,3 +132,15 @@ func ManageLoans() auth.Ability[models.User] {
 		return auth.Allow(user.Role.IsIn(models.PayrollRoles))
 	}
 }
+
+// RecordAttendance allows the roles that may write the attendance of the
+// organization: the punches, the corrections, and the biometric import.
+//
+// The department managers are part of the set: they write the attendance of
+// the department they manage, and the import refuses them because it covers
+// the whole organization.
+func RecordAttendance() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.TimekeepingWriteRoles))
+	}
+}

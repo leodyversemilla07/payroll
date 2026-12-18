@@ -302,6 +302,7 @@ export type RecentAttendanceRecord = {
     id: string;
     employee_id: string;
     date: string;
+    updated_at: string;
     day_type: string;
     time_in: string | null;
     time_out: string | null;

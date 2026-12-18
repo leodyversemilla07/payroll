@@ -71,6 +71,17 @@ The loans are written (`services/loans.go`).
 - A closed loan is not a paid loan: the balance it carries stays the balance it had.
 - The loans of the employees of another organization stay hidden, and the payments of the payroll are written with the amount in centavos: no amount is ever a float.
 
+## The attendance
+
+The attendance is written (`services/attendancewrites.go`), and the biometric device is read by the Go engine (`services/payroll/biometrics.go`).
+
+- The attendance of a date that a payroll run already consumed is never written: a run that was disbursed cannot be changed by an attendance that arrives later. A cancelled run never consumed the attendance.
+- A correction names the record that was read: a record that changed in the meantime is never overwritten, and the double holidays and the premium breakdowns the form cannot replace are never touched.
+- An absent day carries no punch and no minute, and the overtime and the night differential never exceed the worked minutes.
+- The biometric engine reads the clock of the device: the values without an offset are the wall time of the Philippines, and the values with an offset are instants. The civil date of a punch is always the Manila date.
+- The import is never an approval: the hours of a shift, the break, the classification of a holiday, and the anomalies of the punches are for the HR to review. The import covers the whole organization, so the department managers are refused.
+- A malformed row stops the import: an attendance that was never read is never silently dropped.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

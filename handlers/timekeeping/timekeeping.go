@@ -167,6 +167,7 @@ func Recent(r *web.Request) *web.Response {
 			"DailyTimeRecord.id",
 			"DailyTimeRecord.employeeId",
 			"DailyTimeRecord.date",
+			"DailyTimeRecord.updatedAt",
 			"DailyTimeRecord.dayType",
 			"DailyTimeRecord.timeIn",
 			"DailyTimeRecord.timeOut",
@@ -206,7 +207,25 @@ func Recent(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Timekeeping/Recent", inertia.Props{"records": attendance})
+	employees, err := db.Table("Employee").
+		Select(
+			"Employee.id",
+			"Employee.employeeNumber",
+			"Employee.firstName",
+			"Employee.lastName",
+		).
+		Where("Employee.organizationId", "=", user.OrganizationID).
+		OrderBy("Employee.lastName").
+		Get[Employee](r.Context())
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Timekeeping/Recent", inertia.Props{
+		"records":    attendance,
+		"employees":  employees,
+		"can_manage": user.Role.IsIn(models.TimekeepingWriteRoles),
+	})
 }
 
 // RecentRecord is one attendance record of the organization.
@@ -214,6 +233,7 @@ type RecentRecord struct {
 	ID                  string         `json:"id" db:"id"`
 	EmployeeID          string         `json:"employee_id" db:"employeeId"`
 	Date                date.Date      `json:"date" db:"date"`
+	UpdatedAt           time.Time      `json:"updated_at" db:"updatedAt"`
 	DayType             models.DayType `json:"day_type" db:"dayType,default"`
 	TimeIn              *time.Time     `json:"time_in,omitempty" db:"timeIn"`
 	TimeOut             *time.Time     `json:"time_out,omitempty" db:"timeOut"`
