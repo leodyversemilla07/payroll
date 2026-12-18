@@ -127,8 +127,10 @@ the working patterns are written too (`services/holidays.go`,
   `services/payroll/biometrics.go`).
 - **Leaves**: file → department-scoped approve/reject → credits debited
   (`services/leaves.go:63`, `services/leaves.go:136`); the allocation of the
-  credits is implemented (`services/leavecredits.go`); withdraw, HR
-  cancel-approved, SIL monetization, and accrual/carryover are pending.
+  credits is implemented (`services/leavecredits.go`); the policies, the
+  accrual, and the carryover are implemented
+  (`services/leavepolicies.go`); withdraw, HR cancel-approved, and SIL
+  monetization are pending.
 - **Loans**: enrollment with amortization terms; balances never negative. The
   amortization of a run and the enrollment, the payments, and the closing of
   a loan are implemented (`services/loans.go`).

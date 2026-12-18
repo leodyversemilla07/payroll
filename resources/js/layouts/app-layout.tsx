@@ -63,6 +63,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                         Attendance
                                     </Link>
                                     <Link
+                                        href="/leaves/policies"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        Leave policies
+                                    </Link>
+                                    <Link
                                         href="/compliance/year-end"
                                         className="text-muted-foreground hover:text-foreground"
                                     >

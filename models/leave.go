@@ -94,6 +94,19 @@ type LeavePolicy struct {
 	Organization *Organization `json:"organization,omitzero" model:"belongs_to,foreign_key=organizationId"`
 }
 
+// Increment is the grant of one period of the policy. The monthly and the
+// quarterly grants are rounded to the hundredth of a day.
+func (p LeavePolicy) Increment(frequency AccrualFrequency) numeric.Decimal {
+	switch frequency {
+	case AccrualMonthly:
+		return p.AnnualCredits.Div(numeric.FromInt(12), 2)
+	case AccrualQuarterly:
+		return p.AnnualCredits.Div(numeric.FromInt(4), 2)
+	default:
+		return p.AnnualCredits
+	}
+}
+
 // TableName is the table the legacy Prisma schema owns.
 func (LeavePolicy) TableName() string {
 	return "LeavePolicy"

@@ -94,6 +94,20 @@ The leave credits are allocated (`services/leavecredits.go`).
 - The HR never allocates the credits of their own record.
 - The table of the attestations is append-only: it is the attestations of the credits, not the balance itself.
 
+## The leave policies
+
+The leave policies are written (`services/leavepolicies.go`).
+
+- The leave type is a code in uppercase, and the organization has one policy per leave type.
+- The credits of the year are whole or half days, the eligibility runs from 0 to 120 months, and a capped carryover needs a positive maximum.
+- A policy that is not capped carries no maximum: the cap is cleared when the policy changes.
+- Removing a policy leaves the balances of the employees alone: they are the credits they earned, not the rule that granted them.
+- The accrual names the period (`ACCRUAL-<year>-<period>-<type>`): the same accrual never runs twice for the same employee.
+- The accrual respects the eligibility of the policy: an employee who has not served the months the policy asks for is skipped, not granted.
+- The preview of the accrual and of the carryover writes nothing.
+- The carryover goes to the year that follows the year it comes from, and it names the years: it never runs twice.
+- The accrual and the carryover write the balance and their attestation together, one employee at a time.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
