@@ -108,6 +108,20 @@ The leave policies are written (`services/leavepolicies.go`).
 - The carryover goes to the year that follows the year it comes from, and it names the years: it never runs twice.
 - The accrual and the carryover write the balance and their attestation together, one employee at a time.
 
+## The withdrawal of a leave request
+
+The withdrawal and the reversal are written (`services/leavecancellation.go`).
+
+- The employee withdraws their own pending request; the staff may withdraw any pending request.
+- The reversal of an approval belongs to the HR, and never to the employee whose leave it was.
+- A cancellation needs a reason of 10 to 500 characters.
+- A pending withdrawal never reverses an approval: the status the caller read is the status the cancellation expects.
+- The reversal refuses the leave days that a payroll run that was not cancelled already covered: the cancellation never rewrites a payslip.
+- The reversal gives the credits back only when the debit can be traced back to the balance it came from; a missing or inconsistent balance is reconciled by hand.
+- The balance is restored with its revision: a balance that changed in the meantime is never rewritten.
+- The replay of a cancellation returns the request unchanged: the credits are never given back twice.
+- The preview of the cash monetization of the unused leave never invents an entitlement: the credits must be recorded before they are converted, and the preview is a computation, not a payment.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

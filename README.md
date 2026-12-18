@@ -54,6 +54,7 @@ go run . queue:work         # the worker of the queues
 | The leave balances and the leave requests | `handlers/leaves` |
 | The allocation of the leave credits and their attestations | `services/leavecredits.go` |
 | The leave policies, the accrual and the carryover of the credits | `services/leavepolicies.go` |
+| The withdrawal of a leave request, the reversal of an approval, and the preview of the leave conversion | `services/leavecancellation.go` |
 | The attendance of the employees | `handlers/timekeeping` |
 | The punches, the corrections, and the biometric import of the attendance | `services/attendancewrites.go`, `services/payroll/biometrics.go` |
 | The loans and their amortization | `handlers/loans` |

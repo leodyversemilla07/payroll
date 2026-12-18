@@ -1,8 +1,10 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import type { LeaveEmployee, LeaveRequest, SharedProps } from '@/types';
@@ -12,6 +14,8 @@ type LeavesRequestsProps = SharedProps & {
     employee: LeaveEmployee;
     year: number;
     status: string;
+    can_withdraw: boolean;
+    can_reverse: boolean;
 };
 
 function fullName(employee: LeaveEmployee): string {
@@ -33,7 +37,13 @@ function statusVariant(status: string): 'default' | 'secondary' | 'destructive' 
 }
 
 export default function LeavesRequests() {
-    const { requests, employee, year } = usePage<LeavesRequestsProps>().props;
+    const {
+        requests,
+        employee,
+        year,
+        can_withdraw: canWithdraw,
+        can_reverse: canReverse,
+    } = usePage<LeavesRequestsProps>().props;
 
     return (
         <>
@@ -73,6 +83,7 @@ export default function LeavesRequests() {
                                             <TableHead>Paid</TableHead>
                                             <TableHead>Status</TableHead>
                                             <TableHead>Reason</TableHead>
+                                            {(canWithdraw || canReverse) && <TableHead />}
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -89,6 +100,54 @@ export default function LeavesRequests() {
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell>{request.reason}</TableCell>
+                                                {(canWithdraw || canReverse) && (
+                                                    <TableCell>
+                                                        {request.status === 'PENDING' && canWithdraw && (
+                                                            <Form
+                                                                action={
+                                                                    '/leaves/requests/' +
+                                                                    request.id +
+                                                                    '/cancel?expected_status=PENDING'
+                                                                }
+                                                                method="post"
+                                                                className="flex justify-end"
+                                                            >
+                                                                {({ processing }) => (
+                                                                    <Button
+                                                                        type="submit"
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        disabled={processing}
+                                                                    >
+                                                                        {processing ? <Spinner /> : 'Withdraw'}
+                                                                    </Button>
+                                                                )}
+                                                            </Form>
+                                                        )}
+                                                        {request.status === 'APPROVED' && canReverse && (
+                                                            <Form
+                                                                action={
+                                                                    '/leaves/requests/' +
+                                                                    request.id +
+                                                                    '/cancel?expected_status=APPROVED'
+                                                                }
+                                                                method="post"
+                                                                className="flex justify-end"
+                                                            >
+                                                                {({ processing }) => (
+                                                                    <Button
+                                                                        type="submit"
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        disabled={processing}
+                                                                    >
+                                                                        {processing ? <Spinner /> : 'Reverse'}
+                                                                    </Button>
+                                                                )}
+                                                            </Form>
+                                                        )}
+                                                    </TableCell>
+                                                )}
                                             </TableRow>
                                         ))}
                                     </TableBody>

@@ -69,6 +69,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/leaves/requests", leaves.Store).Name("leaves.store")
 		route.Post("/leaves/requests/{leave}/approve", leaves.Approve).Name("leaves.approve")
 		route.Post("/leaves/requests/{leave}/reject", leaves.Reject).Name("leaves.reject")
+		route.Post("/leaves/requests/{leave}/cancel", leaves.Cancel).Name("leaves.cancel")
+		route.Get("/leaves/sil", leaves.SilPreview).Name("leaves.sil")
 		route.Get("/leaves/pending", leaves.Pending).Name("leaves.pending")
 		route.Get("/payroll/runs", payroll.Runs).Name("payroll.runs")
 		route.Get("/payroll/runs/create", payroll.New).Name("payroll.create")

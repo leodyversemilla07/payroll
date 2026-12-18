@@ -165,11 +165,22 @@ func Requests(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := models.CurrentUser(r)
+
+	// The employee withdraws their own pending request; the HR withdraws
+	// any pending request, and reverses the approvals of the other
+	// employees.
+	owner := user.EmployeeID != nil && *user.EmployeeID == employee.ID
+	staff := user.Role.IsIn(models.TimekeepingReadRoles)
+	hr := user.Role.IsIn(models.HRRoles)
+
 	return inertia.Render("Leaves/Requests", inertia.Props{
-		"requests": requests,
-		"employee": employeeSummary(r, employee),
-		"year":     filters.Year,
-		"status":   filters.Status,
+		"requests":     requests,
+		"employee":     employeeSummary(r, employee),
+		"year":         filters.Year,
+		"status":       filters.Status,
+		"can_withdraw": (owner || staff) && !hr || hr,
+		"can_reverse":  hr && !owner,
 	})
 }
 
