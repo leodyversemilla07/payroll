@@ -73,6 +73,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/leaves/sil", leaves.SilPreview).Name("leaves.sil")
 		route.Get("/leaves/pending", leaves.Pending).Name("leaves.pending")
 		route.Get("/payroll/runs", payroll.Runs).Name("payroll.runs")
+		route.Get("/payroll/cutoff", payroll.Cutoff).Name("payroll.cutoff")
 		route.Get("/payroll/runs/create", payroll.New).Name("payroll.create")
 		route.Post("/payroll/runs", payroll.Create).Name("payroll.trigger")
 		route.Post("/payroll/runs/thirteenth-month", payroll.CreateThirteenthMonth).Name("payroll.trigger_thirteenth_month")

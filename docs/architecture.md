@@ -122,6 +122,16 @@ The withdrawal and the reversal are written (`services/leavecancellation.go`).
 - The replay of a cancellation returns the request unchanged: the credits are never given back twice.
 - The preview of the cash monetization of the unused leave never invents an entitlement: the credits must be recorded before they are converted, and the preview is a computation, not a payment.
 
+## The cutoff of the month
+
+The cutoff of the month and its readiness score are read (`services/cutoffscheduler.go`).
+
+- The first cutoff covers the first fifteen days of the month, and the second cutoff covers the rest of it.
+- The calendar is the civil calendar of the Philippines: the reference date is read eight hours ahead of UTC.
+- The payment day is the 20th for the first cutoff and the 5th of the next month for the second cutoff.
+- The score says what is missing: an unrun payroll, an unapproved attendance, a leave request that waits for a decision. It is a readiness score, not a statement that the payroll is correct.
+- The cutoff only reads: it never touches the balances, the attendance, or the leave.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

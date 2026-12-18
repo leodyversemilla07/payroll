@@ -56,6 +56,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                     <Link href="/payroll/runs" className="text-muted-foreground hover:text-foreground">
                                         Payroll runs
                                     </Link>
+                                    <Link
+                                        href="/payroll/cutoff"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        The cutoff
+                                    </Link>
                                     <Link href="/loans" className="text-muted-foreground hover:text-foreground">
                                         Loans
                                     </Link>
