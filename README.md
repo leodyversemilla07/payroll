@@ -54,6 +54,7 @@ go run . queue:work         # the worker of the queues
 | The loans and their amortization | `handlers/loans` |
 | The payroll runs and the payslips | `handlers/payroll` |
 | The year-end tax review and the compliance worksheets | `handlers/compliance`, `services/yearendtax.go` |
+| The compliance evidence: the prior-employer declarations, the documents of the previous employers, the remittance references, the settlements, and the certificates | `handlers/compliance/evidence.go`, `services/evidence.go`, `services/corrections.go` |
 | The monthly withholding summary, the BIR 1604-C alphalist, and the DOLE 13th-month report | `handlers/compliance`, `services/withholding.go`, `services/alphalist.go`, `services/dolereport.go` |
 
 ## The payroll engine

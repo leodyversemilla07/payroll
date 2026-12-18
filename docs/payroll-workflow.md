@@ -12,9 +12,9 @@ run, the 13th-month release, the leave workflow, and the compliance worksheets
 and the DOLE 13th-month report).
 
 The stages that still wait for their port are marked **pending** below: the
-cutoff scheduler, the bank transmittal, the payslip PDFs, the compliance
-evidence write ledger, and the writes of the employees, the work schedules, the
-holidays, the loans, and the attendance.
+cutoff scheduler, the bank transmittal, the payslip PDFs, the stored source
+documents of the compliance evidence, and the writes of the employees, the
+work schedules, the holidays, the loans, and the attendance.
 
 ## Run lifecycle
 
@@ -166,8 +166,13 @@ recording, BIR 2316 issuance/voiding with PDFs, 1604-C alphalist, DOLE
 Today: the year-end review queue (`services/yearendtax.go:184`), the 13th-month
 release (`services/thirteenthmonth.go:69`), the BIR 1604-C alphalist
 (`services/alphalist.go`), and the DOLE 13th-month report
-(`services/dolereport.go`). The evidence write ledger and the BIR 2316
-issuance are pending.
+(`services/dolereport.go`).
+
+The evidence write ledger is implemented (`services/evidence.go`,
+`services/corrections.go`): the prior-employer declarations, the documents of
+the previous employers, the monthly remittance references, the settlements,
+and the BIR 2316 issuance and voiding, with the four-eyes correction review.
+The compliance documents themselves (the stored source files) are pending.
 
 ## Invariants (hold at every stage)
 

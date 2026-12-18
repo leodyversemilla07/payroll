@@ -542,3 +542,103 @@ export type DoleReport = {
     report: string;
     filename: string;
 };
+
+export type PriorEmployerDeclaration = {
+    id: string;
+    employee_id: string;
+    tax_year: number;
+    has_prior_employer: boolean;
+    source_reference: string;
+    recorded_by_id: string;
+    version: number;
+    supersedes_id?: string | null;
+    correction_reason?: string | null;
+    reviewed_by_id?: string | null;
+    created_at: string;
+};
+
+export type PreviousEmployerIncome = {
+    id: string;
+    employee_id: string;
+    tax_year: number;
+    employer_name: string;
+    employer_tin: string;
+    period_start: string;
+    period_end: string;
+    gross_compensation_cents: number;
+    taxable_compensation_cents: number;
+    tax_withheld_cents: number;
+    document_reference: string;
+    recorded_by_id: string;
+    version: number;
+    supersedes_id?: string | null;
+    correction_reason?: string | null;
+    reviewed_by_id?: string | null;
+    created_at: string;
+};
+
+export type MonthlyTaxRemittanceEvidence = {
+    id: string;
+    tax_year: number;
+    month: number;
+    remitted_cents: number;
+    document_reference: string;
+    recorded_by_id: string;
+    version: number;
+    supersedes_id?: string | null;
+    correction_reason?: string | null;
+    reviewed_by_id?: string | null;
+    created_at: string;
+};
+
+export type YearEndTaxSettlement = {
+    id: string;
+    employee_id: string;
+    tax_year: number;
+    settlement_type: string;
+    computed_difference_cents: number;
+    settled_cents: number;
+    settlement_date: string;
+    document_reference: string;
+    recorded_by_id: string;
+    version: number;
+    supersedes_id?: string | null;
+    correction_reason?: string | null;
+    reviewed_by_id?: string | null;
+    created_at: string;
+};
+
+export type TaxEvidenceCorrection = {
+    id: string;
+    employee_id?: string | null;
+    tax_year: number;
+    kind: string;
+    target_id: string;
+    payload: Record<string, unknown>;
+    original_evidence: Record<string, unknown>;
+    source_fingerprint: string;
+    requested_by_id: string;
+    reviewed_by_id?: string | null;
+    review_reason?: string | null;
+    published_record_id?: string | null;
+    status: string;
+    created_at: string;
+    reviewed_at?: string | null;
+};
+
+export type TaxEvidenceHistory = {
+    declarations: PriorEmployerDeclaration[];
+    previous_employers: PreviousEmployerIncome[];
+    monthly_remittances: MonthlyTaxRemittanceEvidence[];
+    settlements: YearEndTaxSettlement[];
+};
+
+export type TaxEvidence = {
+    tax_year: number;
+    self_reported_unverified: boolean;
+    declaration: PriorEmployerDeclaration | null;
+    previous_employers: PreviousEmployerIncome[];
+    monthly_remittances: MonthlyTaxRemittanceEvidence[];
+    settlement: YearEndTaxSettlement | null;
+    superseded: TaxEvidenceHistory;
+};

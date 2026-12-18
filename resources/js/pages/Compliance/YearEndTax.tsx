@@ -159,6 +159,12 @@ export default function YearEndTax() {
                                                     >
                                                         {row.employee_number}
                                                     </Link>
+                                                    <Link
+                                                        href={`/compliance/year-end/${row.employee_id}/evidence?year=${year}`}
+                                                        className="block text-xs text-muted-foreground hover:text-foreground"
+                                                    >
+                                                        the evidence
+                                                    </Link>
                                                 </TableCell>
                                                 <TableCell>{row.name}</TableCell>
                                                 <TableCell>

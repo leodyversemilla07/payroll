@@ -24,6 +24,15 @@ The proof of the port is the golden fixture at `services/payroll/testdata/golden
 - The 13th-month release (`services.ExecuteThirteenthMonth`) prices itself on the basic pay the employees really earned: only the payslips of the disbursed regular cutoffs count, and their absences are not subtracted twice. A later release of the same year is a true-up that pays only what is still due.
 - The year-end tax review (`services.YearEndReviewQueue`) is a read-only queue: a blocked row never carries a figure, and a computed tax difference is never a payment.
 
+## The compliance evidence ledger
+
+The tax evidence is written once and never changed: the prior-employer declarations, the documents of the previous employers, the monthly remittance references, the year-end settlements, and the BIR 2316 certificates. A correction is a **proposal** that waits for a second, authenticated reviewer; the rows it replaces stay in the history.
+
+- The four-eyes rule holds: the person who asks for a correction never reviews it, and the reviewer must be an active HR or admin of the organization.
+- The source fingerprint (`services/sourcefingerprint.go`) is a SHA-256 over a canonical, key-sorted projection of the sources. A proposal whose sources changed in the meantime is refused, never published on stale figures.
+- A computed difference is never a payment: the settlement always recomputes the amount from the disbursed ledger.
+- The amounts of the evidence are the assertions of the employer. They are never independently verified, and never a proof of a filing.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

@@ -69,6 +69,17 @@ func ViewCompliance() auth.Ability[models.User] {
 	}
 }
 
+// RecordComplianceEvidence may write the compliance evidence of the
+// employer: the prior-employer declarations, the documents of the previous
+// employers, the remittance references, the settlements, and the
+// certificates. The evidence is never written by the payroll specialists:
+// they read the review, they do not attest it.
+func RecordComplianceEvidence() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.HRRoles))
+	}
+}
+
 // ViewTimekeeping allows the roles that may read the attendance of the
 // organization.
 func ViewTimekeeping() auth.Ability[models.User] {

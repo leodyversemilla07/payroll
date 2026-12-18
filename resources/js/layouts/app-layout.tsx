@@ -86,6 +86,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                     >
                                         13th-month report
                                     </Link>
+                                    <Link
+                                        href="/compliance/year-end/corrections"
+                                        className="text-muted-foreground hover:text-foreground"
+                                    >
+                                        Tax corrections
+                                    </Link>
                                 </>
                             )}
                             <Link href="/notifications" className="text-muted-foreground hover:text-foreground">
