@@ -52,6 +52,12 @@ export default function EmployeesShow() {
                             ← Back to employees
                         </Link>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Link
+                                href={`/employees/${employee.id}/edit`}
+                                className="text-sm text-muted-foreground hover:text-foreground"
+                            >
+                                Edit the employee
+                            </Link>
                             <h1 className="text-3xl font-semibold tracking-tight">
                                 {[employee.first_name, employee.middle_name, employee.last_name]
                                     .filter(Boolean)

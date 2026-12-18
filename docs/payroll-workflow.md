@@ -111,10 +111,11 @@ profiles, allowances, leave policies/credits, holiday calendar, and role
 assignments. Human operators are linked employee records; only the bootstrap
 system account stays unlinked.
 
-The organization, the branches, the departments, the employees, the work
-schedules, the holiday calendar, and the leave balances are **read-only** today
-(`handlers/employees`, `handlers/holidays`, `handlers/leaves`); the writes wait
-for their port.
+The organization, the branches, the departments, the work schedules, the
+holiday calendar, and the leave balances are **read-only** today
+(`handlers/holidays`, `handlers/leaves`); the writes wait for their port. The
+employees are written: the registration and the change of an employee carry
+the compensation profile (`services/employees.go`).
 
 ### 1 · Continuous inputs
 - **DTR**: biometric CSV import with anomaly detection, manual entry, and

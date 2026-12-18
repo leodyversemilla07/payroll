@@ -41,6 +41,15 @@ The file a bank reads to pay the employees of a run is built by `services/banktr
 - The amounts are written from the integer centavos, so no cent is lost to a float.
 - A field that a bank would read as a formula is refused, never written.
 
+## The employee records
+
+The employee and the compensation profile are written together (`services/employees.go`): a rate that was never written never pays.
+
+- The three rates of a profile are derived from the rate the form carries and the divisor of the work schedule: the monthly rate of a daily employee is the daily rate times the divisor over twelve, and the hourly rate is the daily rate over eight.
+- The rates are only recomputed when the form carries them, so a change of the department never rewrites the pay of the employee.
+- The email of an employee is unique in the organization, and the branch, the department, and the work schedule must belong to it.
+- The number of an employee is written once: the numbers of the employees who left stay unchanged.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

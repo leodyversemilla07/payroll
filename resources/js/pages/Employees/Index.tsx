@@ -1,5 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
+import { buttonVariants } from '@/components/ui/button';
+
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -37,12 +39,18 @@ export default function EmployeesIndex() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Employees</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            {employees.length === 1 ? '1 employee' : `${employees.length} employees`} in your
-                            organization.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Employees</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                {employees.length === 1 ? '1 employee' : `${employees.length} employees`} in your
+                                organization.
+                            </p>
+                        </div>
+
+                        <Link href="/employees/create" className={buttonVariants()}>
+                            New employee
+                        </Link>
                     </div>
 
                     <Card>

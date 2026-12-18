@@ -101,10 +101,10 @@ type Employee struct {
 	HireDate           time.Time        `json:"hire_date" db:"hireDate"`
 	RegularizationDate *time.Time       `json:"regularization_date,omitempty" db:"regularizationDate"`
 	ResignationDate    *time.Time       `json:"resignation_date,omitempty" db:"resignationDate"`
-	EmploymentType     EmploymentType   `json:"employment_type" db:"employmentType"`
-	EmploymentStatus   EmploymentStatus `json:"employment_status" db:"employmentStatus"`
-	Role               Role             `json:"role" db:"role"`
-	PayBasis           PayBasis         `json:"pay_basis" db:"payBasis"`
+	EmploymentType     EmploymentType   `json:"employment_type" db:"employmentType,default"`
+	EmploymentStatus   EmploymentStatus `json:"employment_status" db:"employmentStatus,default"`
+	Role               Role             `json:"role" db:"role,default"`
+	PayBasis           PayBasis         `json:"pay_basis" db:"payBasis,default"`
 	BankName           string           `json:"bank_name" db:"bankName"`
 	BankAccountNumber  string           `json:"bank_account_number" db:"bankAccountNumber"`
 	BankAccountName    string           `json:"bank_account_name" db:"bankAccountName"`

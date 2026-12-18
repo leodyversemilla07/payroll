@@ -40,7 +40,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Get("/employees", employees.Index).Name("employees.index")
+		route.Get("/employees/create", employees.New).Name("employees.create")
+		route.Post("/employees", employees.Create).Name("employees.store")
 		route.Get("/employees/{employee}", employees.Show).Name("employees.show")
+		route.Get("/employees/{employee}/edit", employees.Edit).Name("employees.edit")
+		route.Post("/employees/{employee}", employees.Update).Name("employees.update")
 		route.Get("/holidays", holidays.Index).Name("holidays.index")
 		route.Get("/holidays/{holiday}", holidays.Show).Name("holidays.show")
 		route.Get("/work-schedules", holidays.WorkSchedules).Name("work_schedules.index")
