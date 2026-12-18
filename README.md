@@ -54,6 +54,7 @@ go run . queue:work         # the worker of the queues
 | The leave balances and the leave requests | `handlers/leaves` |
 | The attendance of the employees | `handlers/timekeeping` |
 | The loans and their amortization | `handlers/loans` |
+| The enrollment of the loans, their payments, and their closing | `services/loans.go` |
 | The payroll runs and the payslips | `handlers/payroll` |
 | The bank transmittal of a run (BDO, BPI, UnionBank, Metrobank) | `handlers/payroll/transmittal.go`, `services/banktransmittal.go` |
 | The year-end tax review and the compliance worksheets | `handlers/compliance`, `services/yearendtax.go` |

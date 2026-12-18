@@ -127,7 +127,8 @@ the working patterns are written too (`services/holidays.go`,
   (`services/leaves.go:63`, `services/leaves.go:136`); withdraw, HR
   cancel-approved, SIL monetization, and accrual/carryover are pending.
 - **Loans**: enrollment with amortization terms; balances never negative. The
-  amortization of a run is implemented, the enrollment is pending.
+  amortization of a run and the enrollment, the payments, and the closing of
+  a loan are implemented (`services/loans.go`).
 
 ### 2 · Cutoff cadence
 Semi-monthly periods derived in Asia/Manila civil time

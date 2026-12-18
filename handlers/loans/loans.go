@@ -13,6 +13,14 @@ import (
 	"app/policies"
 )
 
+// Employee is the employee of the organization a loan may belong to.
+type Employee struct {
+	ID             string `json:"id" db:"id"`
+	EmployeeNumber string `json:"employee_number" db:"employeeNumber"`
+	FirstName      string `json:"first_name" db:"firstName"`
+	LastName       string `json:"last_name" db:"lastName"`
+}
+
 // Loan is a loan of an employee.
 type Loan struct {
 	ID                string          `json:"id" db:"id"`
@@ -91,7 +99,26 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Loans/Index", inertia.Props{"loans": loans})
+	employees, err := db.Table("Employee").
+		Select(
+			"Employee.id",
+			"Employee.employeeNumber",
+			"Employee.firstName",
+			"Employee.lastName",
+		).
+		Where("Employee.organizationId", "=", user.OrganizationID).
+		Where("Employee.employmentStatus", "=", "ACTIVE").
+		OrderBy("Employee.lastName").
+		Get[Employee](r.Context())
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Loans/Index", inertia.Props{
+		"loans":      loans,
+		"employees":  employees,
+		"can_manage": user.Role.IsIn(models.PayrollRoles),
+	})
 }
 
 // Mine lists the loans of the signed-in employee.
@@ -164,8 +191,9 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Loans/Show", inertia.Props{
-		"loan":     loan,
-		"payments": payments,
+		"loan":       loan,
+		"payments":   payments,
+		"can_manage": user.Role.IsIn(models.PayrollRoles),
 	})
 }
 

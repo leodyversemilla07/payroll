@@ -124,3 +124,11 @@ func ViewEmployeeRecords() auth.Ability[models.User] {
 		return auth.Allow(user.Role.IsIn(models.EmployeeRecordRoles))
 	}
 }
+
+// ManageLoans allows the roles that may write the loans of the organization:
+// the enrollment, the payments, and the closing of a loan.
+func ManageLoans() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.PayrollRoles))
+	}
+}

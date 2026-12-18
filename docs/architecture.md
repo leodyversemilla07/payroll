@@ -61,6 +61,16 @@ The holiday calendar and the working patterns are written (`services/holidays.go
 - The organization never holds two default working patterns: the demotion of the old default and the promotion of the new one happen in the same transaction.
 - A working pattern the employees still follow is never removed, and the employees of another organization never join a schedule of this one.
 
+## The loans
+
+The loans are written (`services/loans.go`).
+
+- The balance of a new loan is its total amount: a loan that was never paid carries the whole amount.
+- A payment and the balance of the loan commit together, and the balance is written with a condition: two payments of the same balance cannot both lower it.
+- A payment never lowers the balance below zero, and the loan is closed when the balance reaches zero.
+- A closed loan is not a paid loan: the balance it carries stays the balance it had.
+- The loans of the employees of another organization stay hidden, and the payments of the payroll are written with the amount in centavos: no amount is ever a float.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
