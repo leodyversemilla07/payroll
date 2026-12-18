@@ -1,6 +1,10 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import type { LeaveBalance, LeaveEmployee, SharedProps } from '@/types';
@@ -9,6 +13,7 @@ type LeavesBalancesProps = SharedProps & {
     balances: LeaveBalance[];
     employee: LeaveEmployee;
     year: number;
+    can_manage: boolean;
 };
 
 function fullName(employee: LeaveEmployee): string {
@@ -16,7 +21,7 @@ function fullName(employee: LeaveEmployee): string {
 }
 
 export default function LeavesBalances() {
-    const { balances, employee, year } = usePage<LeavesBalancesProps>().props;
+    const { balances, employee, year, can_manage } = usePage<LeavesBalancesProps>().props;
 
     return (
         <>
@@ -65,6 +70,99 @@ export default function LeavesBalances() {
                             )}
                         </CardContent>
                     </Card>
+                    {can_manage && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Allocate the leave credits</CardTitle>
+                                <CardDescription>
+                                    The credits of the year, in whole or half days. The operation names the allocation:
+                                    the same name never allocates twice, and the balance is written with its revision,
+                                    so two allocations of the same balance never both write.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Form action="/leaves/credits" method="post">
+                                    {({ errors, processing }) => (
+                                        <FieldGroup>
+                                            <input type="hidden" name="employee_id" value={employee.id} />
+                                            <input type="hidden" name="year" value={year} />
+                                            <input type="hidden" name="operation_id" value={crypto.randomUUID()} />
+
+                                            <div className="grid gap-4 sm:grid-cols-2">
+                                                <Field data-invalid={Boolean(errors.leave_type)}>
+                                                    <FieldLabel htmlFor="leave_type">Leave type</FieldLabel>
+                                                    <Input
+                                                        id="leave_type"
+                                                        name="leave_type"
+                                                        placeholder="SIL"
+                                                        required
+                                                        aria-invalid={Boolean(errors.leave_type)}
+                                                    />
+                                                    <FieldError>{errors.leave_type}</FieldError>
+                                                </Field>
+
+                                                <Field data-invalid={Boolean(errors.total_credits)}>
+                                                    <FieldLabel htmlFor="total_credits">Credits of the year</FieldLabel>
+                                                    <Input
+                                                        id="total_credits"
+                                                        name="total_credits"
+                                                        inputMode="decimal"
+                                                        placeholder="15"
+                                                        required
+                                                        aria-invalid={Boolean(errors.total_credits)}
+                                                    />
+                                                    <FieldError>{errors.total_credits}</FieldError>
+                                                </Field>
+                                            </div>
+
+                                            <Field data-invalid={Boolean(errors.expected_revision)}>
+                                                <FieldLabel htmlFor="expected_revision">
+                                                    The revision that was read
+                                                </FieldLabel>
+                                                <Input
+                                                    id="expected_revision"
+                                                    name="expected_revision"
+                                                    inputMode="numeric"
+                                                    aria-invalid={Boolean(errors.expected_revision)}
+                                                />
+                                                <FieldError>{errors.expected_revision}</FieldError>
+                                            </Field>
+
+                                            <Field data-invalid={Boolean(errors.source_reference)}>
+                                                <FieldLabel htmlFor="source_reference">Source reference</FieldLabel>
+                                                <Input
+                                                    id="source_reference"
+                                                    name="source_reference"
+                                                    placeholder="The memorandum of the HR of 2026"
+                                                    required
+                                                    aria-invalid={Boolean(errors.source_reference)}
+                                                />
+                                                <FieldError>{errors.source_reference}</FieldError>
+                                            </Field>
+
+                                            <Field data-invalid={Boolean(errors.reason)}>
+                                                <FieldLabel htmlFor="reason">The reason of the allocation</FieldLabel>
+                                                <Input
+                                                    id="reason"
+                                                    name="reason"
+                                                    required
+                                                    aria-invalid={Boolean(errors.reason)}
+                                                />
+                                                <FieldError>{errors.reason}</FieldError>
+                                            </Field>
+
+                                            <div>
+                                                <Button type="submit" disabled={processing}>
+                                                    {processing && <Spinner />}
+                                                    {processing ? 'Writing…' : 'Write the credits'}
+                                                </Button>
+                                            </div>
+                                        </FieldGroup>
+                                    )}
+                                </Form>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
             </AppLayout>
         </>

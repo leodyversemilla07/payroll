@@ -52,6 +52,7 @@ go run . queue:work         # the worker of the queues
 | The holiday calendar and the work schedules | `handlers/holidays` |
 | The writing of the holiday calendar and of the working patterns | `services/holidays.go`, `services/workschedules.go` |
 | The leave balances and the leave requests | `handlers/leaves` |
+| The allocation of the leave credits and their attestations | `services/leavecredits.go` |
 | The attendance of the employees | `handlers/timekeeping` |
 | The punches, the corrections, and the biometric import of the attendance | `services/attendancewrites.go`, `services/payroll/biometrics.go` |
 | The loans and their amortization | `handlers/loans` |

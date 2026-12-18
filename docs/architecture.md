@@ -82,6 +82,18 @@ The attendance is written (`services/attendancewrites.go`), and the biometric de
 - The import is never an approval: the hours of a shift, the break, the classification of a holiday, and the anomalies of the punches are for the HR to review. The import covers the whole organization, so the department managers are refused.
 - A malformed row stops the import: an attendance that was never read is never silently dropped.
 
+## The leave credits
+
+The leave credits are allocated (`services/leavecredits.go`).
+
+- The operation names the allocation: the same name never allocates twice, and the same name with another payload is refused.
+- The balance is written with its revision, so two allocations of the same balance never both write.
+- The credits of a year are whole or half days, and the total is never below the credits the employee already used.
+- A new leave type is a policy code in uppercase, and a type that already exists with another casing is never created a second time.
+- The allocation never assumes that the employee used nothing: approved paid leave without a recorded balance stops the allocation.
+- The HR never allocates the credits of their own record.
+- The table of the attestations is append-only: it is the attestations of the credits, not the balance itself.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

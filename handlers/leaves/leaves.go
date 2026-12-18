@@ -117,10 +117,13 @@ func Balances(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := models.CurrentUser(r)
+
 	return inertia.Render("Leaves/Balances", inertia.Props{
-		"balances": balances,
-		"employee": employeeSummary(r, employee),
-		"year":     filters.Year,
+		"balances":   balances,
+		"employee":   employeeSummary(r, employee),
+		"year":       filters.Year,
+		"can_manage": user.Role.IsIn(models.HRRoles),
 	})
 }
 

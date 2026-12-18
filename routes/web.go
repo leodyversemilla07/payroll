@@ -56,6 +56,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/work-schedules/{schedule}", holidays.UpdateWorkSchedule).Name("work_schedules.update")
 		route.Post("/work-schedules/{schedule}/delete", holidays.DestroyWorkSchedule).Name("work_schedules.delete")
 		route.Get("/leaves/balances", leaves.Balances).Name("leaves.balances")
+		route.Post("/leaves/credits", leaves.Allocate).Name("leaves.credits")
+		route.Get("/leaves/credits/changes", leaves.Changes).Name("leaves.credit_changes")
 		route.Get("/leaves/requests", leaves.Requests).Name("leaves.requests")
 		route.Get("/leaves/requests/create", leaves.Create).Name("leaves.create")
 		route.Post("/leaves/requests", leaves.Store).Name("leaves.store")
