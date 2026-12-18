@@ -114,8 +114,9 @@ system account stays unlinked.
 The organization, the branches, the departments, and the leave balances are
 **read-only** today (`handlers/leaves`); the writes wait for their port. The
 employees are written: the registration and the change of an employee carry
-the compensation profile (`services/employees.go`). The holiday calendar and
-the working patterns are written too (`services/holidays.go`,
+the compensation profile (`services/employees.go`). The final pay of an
+employee is previewed, never posted (`services/finalpay.go`). The holiday
+calendar and the working patterns are written too (`services/holidays.go`,
 `services/workschedules.go`).
 
 ### 1 · Continuous inputs

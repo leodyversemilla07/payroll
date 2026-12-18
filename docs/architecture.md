@@ -132,6 +132,21 @@ The cutoff of the month and its readiness score are read (`services/cutoffschedu
 - The score says what is missing: an unrun payroll, an unapproved attendance, a leave request that waits for a decision. It is a readiness score, not a statement that the payroll is correct.
 - The cutoff only reads: it never touches the balances, the attendance, or the leave.
 
+## The final pay
+
+The final pay of an employee is previewed (`services/finalpay.go`).
+
+- The preview posts nothing: no leave is debited, no debt is collected, no payroll is written, and no payment is made.
+- The scenario is explicit: the separation type, the exit date, the unpaid days, the monetized leave, the authorized loan deduction, and the retirement inputs.
+- The exit date cannot precede the recorded hire date or the date of birth, and the year of the exit must be between 2023 and 2100.
+- The final pay needs the disbursed payslips of the exit year, and it refuses the pay of a payroll that was not disbursed.
+- The daily rate of a monthly employee follows the divisor of the work schedule of the employee: the stored rate can predate a schedule change.
+- The monetization of the leave needs the recorded balance and the history of the year, including a verified zero. No entitlement is assumed.
+- The authorized loan deduction cannot exceed the recorded debt, and it needs the reference of the authorization that allows it.
+- A retirement needs the reviewed tax treatment of the benefit, the history of the retirement claims, and the reference of the reviewed source. An exemption cannot assume that this is the first claim.
+- A service-year override cannot establish the five-year statutory retirement minimum.
+- The preview of the final pay of a minimum wage earner is refused: the exempt wage components need a manual tax review.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

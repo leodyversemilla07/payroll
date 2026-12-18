@@ -58,6 +58,12 @@ export default function EmployeesShow() {
                             >
                                 Edit the employee
                             </Link>
+                            <Link
+                                href={`/employees/${employee.id}/final-pay?separation_type=RESIGNATION&exit_date=${new Date().toISOString().slice(0, 10)}`}
+                                className="text-sm text-muted-foreground hover:text-foreground"
+                            >
+                                The final pay
+                            </Link>
                             <h1 className="text-3xl font-semibold tracking-tight">
                                 {[employee.first_name, employee.middle_name, employee.last_name]
                                     .filter(Boolean)

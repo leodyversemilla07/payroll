@@ -44,6 +44,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/employees", employees.Create).Name("employees.store")
 		route.Get("/employees/{employee}", employees.Show).Name("employees.show")
 		route.Get("/employees/{employee}/edit", employees.Edit).Name("employees.edit")
+		route.Get("/employees/{employee}/final-pay", employees.FinalPay).Name("employees.final_pay")
 		route.Post("/employees/{employee}", employees.Update).Name("employees.update")
 		route.Get("/holidays", holidays.Index).Name("holidays.index")
 		route.Post("/holidays", holidays.Create).Name("holidays.store")
