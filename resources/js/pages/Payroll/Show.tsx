@@ -132,6 +132,30 @@ export default function PayrollShow() {
                         </Card>
                     </div>
 
+                    {(approved || disbursed) && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Bank transmittal</CardTitle>
+                                <CardDescription>
+                                    The file a bank reads to pay the employees of the run. It holds only the accounts of
+                                    the bank, and never a missing or a placeholder account number. The layouts are the
+                                    ones of the employer: they must be confirmed with the bank before a live payment.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex flex-wrap gap-2">
+                                {['BDO', 'BPI', 'UNIONBANK', 'METROBANK'].map((bank) => (
+                                    <a
+                                        key={bank}
+                                        href={`/payroll/runs/${run.id}/transmittal/${bank.toLowerCase()}`}
+                                        className={buttonVariants({ variant: 'outline' })}
+                                    >
+                                        {bank}
+                                    </a>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
                     <Card>
                         <CardHeader>
                             <CardTitle>Payslips</CardTitle>

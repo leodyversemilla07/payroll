@@ -207,7 +207,8 @@ func cutoffSequence(value string) (models.CutoffSequence, error) {
 func fail(r *web.Request, err error) *web.Response {
 	switch {
 	case errors.Is(err, services.ErrPayrollRunNotFound),
-		errors.Is(err, services.ErrThirteenthMonthNotFound):
+		errors.Is(err, services.ErrThirteenthMonthNotFound),
+		errors.Is(err, services.ErrBankRunNotFound):
 		return web.Fail(auth.DenyAsNotFound())
 	case errors.Is(err, services.ErrInvalidPayrollTransition),
 		errors.Is(err, services.ErrPayrollDuplicateMonth),
@@ -226,7 +227,12 @@ func fail(r *web.Request, err error) *web.Response {
 		return web.Invalid("cutoff_sequence", err.Error())
 	case errors.Is(err, services.ErrPayrollAttendance),
 		errors.Is(err, services.ErrPayrollInsufficientPay),
-		errors.Is(err, services.ErrThirteenthMonthNothingDue):
+		errors.Is(err, services.ErrThirteenthMonthNothingDue),
+		errors.Is(err, services.ErrBankRunNotPayable),
+		errors.Is(err, services.ErrBankNoPayslips),
+		errors.Is(err, services.ErrBankAccountNumber),
+		errors.Is(err, services.ErrBankUnsafeField),
+		errors.Is(err, services.ErrBankFormat):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	case errors.Is(err, services.ErrThirteenthMonthYear):
 		return web.Invalid("cutoff_end", err.Error())

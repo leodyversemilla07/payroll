@@ -154,9 +154,10 @@ is audit-logged and notifies the right audience (approvers, payroll staff,
 all users on disbursement).
 
 ### 6 · Outputs
-Payslip PDFs, run ZIP, self-service payslips, bank transmittal and BIR 1601-C
-evidence exports — **pending**. The monthly withholding summary is the working
-copy of the BIR 1601 return today (`services/withholding.go`).
+Payslip PDFs, run ZIP and self-service payslips — **pending**. The bank
+transmittal of a run is implemented (`services/banktransmittal.go`), and the
+monthly withholding summary is the working copy of the BIR 1601 return today
+(`services/withholding.go`).
 
 ### 7 · Year-end and compliance
 Versioned monthly remittance evidence, reconciliation preview, settlement

@@ -33,6 +33,14 @@ The tax evidence is written once and never changed: the prior-employer declarati
 - A computed difference is never a payment: the settlement always recomputes the amount from the disbursed ledger.
 - The amounts of the evidence are the assertions of the employer. They are never independently verified, and never a proof of a filing.
 
+## The bank transmittal
+
+The file a bank reads to pay the employees of a run is built by `services/banktransmittal.go`. It holds only the accounts of the bank, and never a missing or a placeholder account number: an instruction that names no account is not a payment.
+
+- The layouts of the employer are the ones of BDO Auto-Credit, BPI ExpressLink and BizLink, The Portal Corporate of UnionBank, and Metrobank Direct Corporate Banking. **They are not verified bank specifications**: they must be confirmed with the bank before a live payment.
+- The amounts are written from the integer centavos, so no cent is lost to a float.
+- A field that a bank would read as a formula is refused, never written.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.
