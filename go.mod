@@ -5,6 +5,7 @@ go 1.27
 ignore ./node_modules
 
 require (
+	github.com/go-pdf/fpdf v0.9.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.12.0
 	go.laravel.com v0.4.0

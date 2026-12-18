@@ -1,5 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import type { PayslipDetail, SharedProps } from '@/types';
@@ -46,12 +47,23 @@ export default function PayrollPayslip() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Payslip</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            {payslip.cutoff_sequence.replaceAll('_', ' ')} — {payslip.cutoff_start_date} to{' '}
-                            {payslip.cutoff_end_date}, paid on {payslip.payment_date}.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Payslip</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                {payslip.cutoff_sequence.replaceAll('_', ' ')} — {payslip.cutoff_start_date} to{' '}
+                                {payslip.cutoff_end_date}, paid on {payslip.payment_date}.
+                            </p>
+                        </div>
+
+                        <a
+                            href={'/payroll/payslips/' + payslip.id + '/pdf'}
+                            className={buttonVariants()}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            Download the payslip
+                        </a>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">

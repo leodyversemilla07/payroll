@@ -147,6 +147,18 @@ The final pay of an employee is previewed (`services/finalpay.go`).
 - A service-year override cannot establish the five-year statutory retirement minimum.
 - The preview of the final pay of a minimum wage earner is refused: the exempt wage components need a manual tax review.
 
+## The document of a payslip
+
+The document of a payslip is rendered (`services/payslippdf.go`).
+
+- The document shows the earnings and the deductions of the cutoff, the net pay, and the employer contributions for reference.
+- The document is a statement of the payroll run, not a proof that the money was paid.
+- The document opens with the date of birth of the employee, as the payslips of the former application did. The protection keeps the document from being read by accident; it is not a guarantee that the document reaches only the employee.
+- The document is written to the documents disk, and the payslip keeps the path where it was stored.
+- The employee downloads the payslips of their own released runs: a run that is not approved and not disbursed is not theirs yet.
+- The staff download the payslips of the organization; a department manager only downloads the payslips of the department they manage.
+- A payslip of another organization is never found.
+
 ## The transactions of the domain
 
 The legacy stack ran its leave, payroll, and compliance work at the serializable or the repeatable-read level. `services/transactions.go` keeps that: the helper raises the level of the transaction it begins with its first statement.

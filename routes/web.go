@@ -85,6 +85,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/payroll/runs/{run}/transmittal/{bank}", payroll.Transmittal).Name("payroll.transmittal")
 		route.Get("/payroll/payslips", payroll.Payslips).Name("payroll.payslips")
 		route.Get("/payroll/payslips/{payslip}", payroll.PayslipShow).Name("payroll.payslip")
+		route.Get("/payroll/payslips/{payslip}/pdf", payroll.PayslipPDF).Name("payroll.payslip_pdf")
 		route.Get("/loans", loans.Index).Name("loans.index")
 		route.Post("/loans", loans.Create).Name("loans.store")
 		route.Get("/loans/mine", loans.Mine).Name("loans.mine")
