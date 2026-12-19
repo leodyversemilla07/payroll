@@ -1,4 +1,5 @@
-import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,12 @@ type LoansIndexProps = SharedProps & {
         last_name: string;
     }[];
     summary: LoanSummary;
+    filters: {
+        status: string;
+        loan_type: string;
+        employee_id: string;
+        search: string;
+    };
     can_manage: boolean;
 };
 
@@ -37,7 +44,45 @@ function pesos(cents: number): string {
 }
 
 export default function LoansIndex() {
-    const { loans, employees, summary, can_manage } = usePage<LoansIndexProps>().props;
+    const { loans, employees, summary, filters, can_manage } = usePage<LoansIndexProps>().props;
+
+    const [status, setStatus] = useState(filters.status);
+    const [loanType, setLoanType] = useState(filters.loan_type);
+    const [employeeId, setEmployeeId] = useState(filters.employee_id);
+    const [search, setSearch] = useState(filters.search);
+
+    // Sync the controls when the page reloads with new filters.
+    useEffect(() => {
+        setStatus(filters.status);
+        setLoanType(filters.loan_type);
+        setEmployeeId(filters.employee_id);
+        setSearch(filters.search);
+    }, [filters.status, filters.loan_type, filters.employee_id, filters.search]);
+
+    function applyFilters() {
+        const params = new URLSearchParams();
+        if (status && status !== 'ACTIVE') params.set('status', status);
+        if (loanType) params.set('loan_type', loanType);
+        if (employeeId) params.set('employee_id', employeeId);
+        if (search) params.set('search', search);
+
+        const qs = params.toString();
+        router.get(qs ? `/loans?${qs}` : '/loans', { preserveScroll: true });
+    }
+
+    function changeStatus(value: string | null) {
+        if (value) setStatus(value);
+    }
+
+    function changeLoanType(value: string | null) {
+        setLoanType(value && value !== 'ALL' ? value : '');
+    }
+
+    function changeEmployee(value: string | null) {
+        setEmployeeId(value && value !== 'ALL' ? value : '');
+    }
+
+    const listTitle = status === 'PAID' ? 'Closed loans' : status === 'ALL' ? 'All loans' : 'Active loans';
 
     return (
         <>
@@ -48,8 +93,7 @@ export default function LoansIndex() {
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight">Loans</h1>
                         <p className="mt-2 text-muted-foreground">
-                            {loans.length === 1 ? '1 active loan' : `${loans.length} active loans`} in your
-                            organization.
+                            {loans.length === 1 ? '1 loan' : `${loans.length} loans`} in your organization.
                         </p>
                     </div>
 
@@ -84,14 +128,89 @@ export default function LoansIndex() {
                         </Card>
                     </div>
 
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            applyFilters();
+                        }}
+                        className="flex flex-wrap items-end gap-3"
+                    >
+                        <Field>
+                            <FieldLabel htmlFor="filter_status">Status</FieldLabel>
+                            <Select value={status} onValueChange={changeStatus}>
+                                <SelectTrigger id="filter_status" className="w-36">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ACTIVE">Active</SelectItem>
+                                    <SelectItem value="PAID">Closed</SelectItem>
+                                    <SelectItem value="ALL">All</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </Field>
+
+                        <Field>
+                            <FieldLabel htmlFor="filter_type">Loan type</FieldLabel>
+                            <Select value={loanType || 'ALL'} onValueChange={changeLoanType}>
+                                <SelectTrigger id="filter_type" className="w-48">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All types</SelectItem>
+                                    {Object.entries(loanTypes).map(([value, label]) => (
+                                        <SelectItem key={value} value={value}>
+                                            {label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </Field>
+
+                        <Field>
+                            <FieldLabel htmlFor="filter_employee">Employee</FieldLabel>
+                            <Select value={employeeId || 'ALL'} onValueChange={changeEmployee}>
+                                <SelectTrigger id="filter_employee" className="w-48">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All employees</SelectItem>
+                                    {employees.map((employee) => (
+                                        <SelectItem key={employee.id} value={employee.id}>
+                                            {employee.last_name}, {employee.first_name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </Field>
+
+                        <Field>
+                            <FieldLabel htmlFor="filter_search">Search</FieldLabel>
+                            <Input
+                                id="filter_search"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Name, number, or reference"
+                                className="w-56"
+                            />
+                        </Field>
+
+                        <Button type="submit" variant="outline">
+                            Filter
+                        </Button>
+                    </form>
+
                     <Card>
                         <CardHeader>
-                            <CardTitle>Active loans</CardTitle>
-                            <CardDescription>The loans the payroll still amortizes</CardDescription>
+                            <CardTitle>{listTitle}</CardTitle>
+                            <CardDescription>
+                                {status === 'ACTIVE'
+                                    ? 'The loans the payroll still amortizes'
+                                    : 'The loans matching the filter'}
+                            </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {loans.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">No active loans to show.</p>
+                                <p className="text-sm text-muted-foreground">No loans to show.</p>
                             ) : (
                                 <Table>
                                     <TableHeader>

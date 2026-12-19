@@ -62,7 +62,7 @@ go run . queue:work         # the worker of the queues
 | The withdrawal of a leave request, the reversal of an approval, and the preview of the leave conversion | `services/leavecancellation.go` |
 | The attendance of the employees | `handlers/timekeeping` |
 | The punches, the corrections, and the biometric import of the attendance | `services/attendancewrites.go`, `services/payroll/biometrics.go` |
-| The loans, their amortization, and the summary of the organization | `handlers/loans`, `services/loans.go` |
+| The loans, their amortization, the summary, and the filter of the list | `handlers/loans`, `services/loans.go` |
 | The enrollment of the loans, their payments, and their closing | `services/loans.go` |
 | The payroll runs and the payslips | `handlers/payroll` |
 | The recomputation of a payroll run without writing | `services/shadowrun.go`, `commands/shadowrun.go` |

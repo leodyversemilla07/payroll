@@ -105,6 +105,7 @@ The loans are written (`services/loans.go`).
 - A payment never lowers the balance below zero, and the loan is closed when the balance reaches zero.
 - A closed loan is not a paid loan: the balance it carries stays the balance it had.
 - The loans of the employees of another organization stay hidden, and the payments of the payroll are written with the amount in centavos: no amount is ever a float.
+- The list can be filtered by status (open, closed, or all), by loan type, by employee, and by a case-insensitive search over the employee and the reference. The summary stays the aggregate of the whole organization: the filter narrows the list, never the figures above it.
 
 ## The attendance
 

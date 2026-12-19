@@ -1,6 +1,7 @@
 package loans
 
 import (
+	"strings"
 	"time"
 
 	"go.laravel.com/auth"
@@ -43,12 +44,46 @@ type Loan struct {
 	PaymentCount      int             `json:"payment_count" db:"payment_count"`
 }
 
+// validLoanType reports whether the loan type is one the ledger knows, so an
+// unknown type is refused before it reaches the enum column.
+func validLoanType(t models.LoanType) bool {
+	switch t {
+	case models.LoanSSSSalaryLoan, models.LoanSSSCalamityLoan, models.LoanPagibigMultiPurpose,
+		models.LoanPagibigHousing, models.LoanCompanyCashAdvance, models.LoanCompanyEmergencyLoan:
+		return true
+	default:
+		return false
+	}
+}
+
 // Index lists the loans of the organization.
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
 	if err := auth.Authorize(r, policies.ViewLoans()); err != nil {
 		return web.Fail(err)
+	}
+
+	query := r.URL.Query()
+
+	status := strings.ToUpper(strings.TrimSpace(query.Get("status")))
+	if status == "" {
+		status = "ACTIVE"
+	}
+	if status != "ACTIVE" && status != "PAID" && status != "ALL" {
+		return web.Invalid("status", "The loan status must be ACTIVE, PAID, or ALL.")
+	}
+
+	loanType := strings.TrimSpace(query.Get("loan_type"))
+	if loanType != "" && !validLoanType(models.LoanType(loanType)) {
+		return web.Invalid("loan_type", "The loan type is unknown.")
+	}
+
+	employeeID := strings.TrimSpace(query.Get("employee_id"))
+
+	search := strings.TrimSpace(query.Get("search"))
+	if len(search) > 100 {
+		return web.Invalid("search", "The search is too long.")
 	}
 
 	loans, err := db.Table("EmployeeLoan").
@@ -75,7 +110,28 @@ func Index(r *web.Request) *web.Response {
 		Join("Department", "Employee.departmentId", "=", "Department.id").
 		LeftJoin("LoanPayment", "LoanPayment.loanId", "=", "EmployeeLoan.id").
 		Where("Employee.organizationId", "=", user.OrganizationID).
-		Where("EmployeeLoan.isActive", "=", true).
+		When(status == "ACTIVE", func(q *db.Query) *db.Query {
+			return q.Where("EmployeeLoan.isActive", "=", true)
+		}).
+		When(status == "PAID", func(q *db.Query) *db.Query {
+			return q.Where("EmployeeLoan.isActive", "=", false)
+		}).
+		When(loanType != "", func(q *db.Query) *db.Query {
+			return q.Where("EmployeeLoan.loanType", "=", models.LoanType(loanType))
+		}).
+		When(employeeID != "", func(q *db.Query) *db.Query {
+			return q.Where("EmployeeLoan.employeeId", "=", employeeID)
+		}).
+		When(search != "", func(q *db.Query) *db.Query {
+			pattern := "%" + search + "%"
+			return q.WhereGroup(func(g *db.Query) *db.Query {
+				return g.
+					WhereLike("Employee.firstName", pattern, false).
+					OrWhereLike("Employee.lastName", pattern, false).
+					OrWhereLike("Employee.employeeNumber", pattern, false).
+					OrWhereLike("EmployeeLoan.referenceNumber", pattern, false)
+			})
+		}).
 		GroupBy(
 			"EmployeeLoan.id",
 			"EmployeeLoan.employeeId",
@@ -121,9 +177,15 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Loans/Index", inertia.Props{
-		"loans":      loans,
-		"employees":  employees,
-		"summary":    summary,
+		"loans":     loans,
+		"employees": employees,
+		"summary":   summary,
+		"filters": map[string]any{
+			"status":      status,
+			"loan_type":   loanType,
+			"employee_id": employeeID,
+			"search":      search,
+		},
 		"can_manage": user.Role.IsIn(models.PayrollRoles),
 	})
 }
