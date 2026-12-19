@@ -25,6 +25,17 @@ Every account manages its own multi-factor authentication on the security page (
 - The secret ends at NULL when the second factor is turned off, and the row is written directly, because the column is cleared rather than merely changed.
 - Every change of the second factor writes an audit entry.
 
+## The accounts of the organization
+
+The HR administers the portal accounts on the accounts page (`handlers/users`, `services/users.go`). This is the highest privilege in the organization: an account holds a role, which decides what it can reach, and a link to an employee record, which decides whose leave, payslips, and loans it acts for.
+
+- Only the HR and the super administrators hold the privilege, and only a super administrator may create or touch the super administrator role.
+- An account cannot change its own access, so a person cannot lock themselves out or promote themselves by accident.
+- Changing the access ends the sessions of the account: a demoted or deactivated account must not keep working on a session it already holds.
+- The password is hashed before it is stored and the email is unique, whatever the casing.
+- One employee record belongs to one account, so the link is guarded against a second account claiming the same employee.
+- Every change writes an audit entry.
+
 ## The payroll engine
 
 `packages/payroll-engine` was the oracle of the Go port: it had run every payroll the employer ever paid. It is gone now, and `services/payroll` is the engine.

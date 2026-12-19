@@ -8,6 +8,16 @@ import (
 	"app/models"
 )
 
+// ManageUsers allows the roles that administer the portal accounts. This is
+// the highest privilege in the organization: it decides who holds a key, and
+// with it a role in the payroll and the tax evidence. Only the HR and the
+// super administrators hold it.
+func ManageUsers() auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		return auth.Allow(user.Role.IsIn(models.HRRoles))
+	}
+}
+
 // ManageEmployees allows the roles that administer employee records.
 func ManageEmployees() auth.Ability[models.User] {
 	return func(_ context.Context, user *models.User) error {

@@ -14,6 +14,7 @@ export type User = {
 };
 
 export type Abilities = {
+    manage_users: boolean;
     manage_employees: boolean;
     trigger_payroll: boolean;
     approve_payroll: boolean;

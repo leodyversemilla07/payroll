@@ -76,6 +76,7 @@ func (r *Role) UnmarshalText(text []byte) error {
 // Abilities are the capability flags the portal derives from a user's role.
 // They drive display only; every handler re-checks the matching policy.
 type Abilities struct {
+	ManageUsers         bool `json:"manage_users"`
 	ManageEmployees     bool `json:"manage_employees"`
 	TriggerPayroll      bool `json:"trigger_payroll"`
 	ApprovePayroll      bool `json:"approve_payroll"`
@@ -89,6 +90,7 @@ type Abilities struct {
 // Abilities returns the capability flags the user's role grants.
 func (u User) Abilities() Abilities {
 	return Abilities{
+		ManageUsers:         u.Role.IsIn(HRRoles),
 		ManageEmployees:     u.Role.IsIn(HRRoles),
 		TriggerPayroll:      u.Role.IsIn(PayrollTriggerRoles),
 		ApprovePayroll:      u.Role.IsIn(PayrollApprovalRoles),

@@ -20,6 +20,7 @@ import (
 	"app/handlers/payroll"
 	"app/handlers/sessions"
 	"app/handlers/timekeeping"
+	"app/handlers/users"
 	"app/handlers/welcome"
 )
 
@@ -44,6 +45,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/security/mfa/confirm", mfa.Confirm).Name("security.mfa.confirm")
 		route.Post("/security/mfa/backup-codes", mfa.RegenerateBackupCodes).Name("security.mfa.backup_codes")
 		route.Post("/security/mfa/disable", mfa.Disable).Name("security.mfa.disable")
+		route.Get("/users", users.Index).Name("users.index")
+		route.Post("/users", users.Create).Name("users.store")
+		route.Post("/users/{user}/access", users.UpdateAccess).Name("users.access")
+		route.Post("/users/{user}/employee", users.LinkEmployee).Name("users.link_employee")
 		route.Get("/employees", employees.Index).Name("employees.index")
 		route.Get("/employees/create", employees.New).Name("employees.create")
 		route.Post("/employees", employees.Create).Name("employees.store")
