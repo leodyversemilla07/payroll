@@ -167,15 +167,23 @@ func Evidence(r *web.Request) *web.Response {
 	}
 
 	year := taxYear(r)
+	employeeID := r.PathValue("employee")
 
-	evidence, err := services.TaxEvidence(r.Context(), r.PathValue("employee"), user.OrganizationID, year)
+	evidence, err := services.TaxEvidence(r.Context(), employeeID, user.OrganizationID, year)
+	if err != nil {
+		return fail(r, err)
+	}
+
+	documents, err := services.EmployeeComplianceDocuments(r.Context(), user.OrganizationID, employeeID)
 	if err != nil {
 		return fail(r, err)
 	}
 
 	return inertia.Render("Compliance/Evidence", inertia.Props{
-		"evidence": evidence,
-		"year":     year,
+		"evidence":   evidence,
+		"year":       year,
+		"documents":  documents,
+		"can_manage": user.Role.IsIn(models.HRRoles),
 	})
 }
 
@@ -541,7 +549,10 @@ func fail(r *web.Request, err error) *web.Response {
 	switch {
 	case errors.Is(err, services.ErrYearEndEmployeeNotFound),
 		errors.Is(err, services.ErrEvidenceEmployeeNotFound),
-		errors.Is(err, services.ErrEvidenceMissing):
+		errors.Is(err, services.ErrEvidenceMissing),
+		errors.Is(err, services.ErrDocumentTargetNotFound),
+		errors.Is(err, services.ErrDocumentNotFound),
+		errors.Is(err, services.ErrDocumentContentNotFound):
 		return web.Fail(auth.DenyAsNotFound())
 	case errors.Is(err, services.ErrYearEndTaxYear):
 		return web.Invalid("year", err.Error())
@@ -571,7 +582,8 @@ func fail(r *web.Request, err error) *web.Response {
 		errors.Is(err, services.ErrEvidenceNoCorrection),
 		errors.Is(err, services.ErrEvidenceUnsettled),
 		errors.Is(err, services.ErrEvidenceIncomplete),
-		errors.Is(err, services.ErrEvidenceNotIssued):
+		errors.Is(err, services.ErrEvidenceNotIssued),
+		errors.Is(err, services.ErrDocumentInvalid):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	default:
 		return web.Fail(err)

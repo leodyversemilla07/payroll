@@ -7,19 +7,50 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import AppLayout from '@/layouts/app-layout';
-import type { TaxEvidence } from '@/types';
+import type { ComplianceDocument, TaxEvidence } from '@/types';
 
 type EvidenceProps = {
     evidence: TaxEvidence;
     year: number;
+    documents: ComplianceDocument[];
+    can_manage: boolean;
 };
 
 function pesos(cents: number): string {
     return (cents / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function evidenceLabel(entityType: string): string {
+    switch (entityType) {
+        case 'PriorEmployerDeclaration':
+            return 'Prior-employer declaration';
+        case 'PreviousEmployerIncome':
+            return 'Document of a previous employer';
+        case 'MonthlyTaxRemittanceEvidence':
+            return 'Monthly remittance';
+        case 'YearEndTaxSettlement':
+            return 'Year-end tax settlement';
+        case 'TaxEvidenceCorrection':
+            return 'Tax correction';
+        default:
+            return entityType;
+    }
+}
+
+function documentSize(size: number): string {
+    if (size < 1024) {
+        return `${size} B`;
+    }
+
+    if (size < 1024 * 1024) {
+        return `${(size / 1024).toFixed(1)} KB`;
+    }
+
+    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export default function ComplianceEvidence() {
-    const { evidence, year } = usePage<EvidenceProps>().props;
+    const { evidence, year, documents, can_manage } = usePage<EvidenceProps>().props;
     const employeeID = evidence.declaration?.employee_id ?? evidence.previous_employers[0]?.employee_id ?? '';
 
     return (
@@ -61,7 +92,7 @@ export default function ComplianceEvidence() {
                                 is required before the documents of the previous employers can be recorded.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="flex flex-col gap-4">
                             {evidence.declaration ? (
                                 <div className="flex flex-col gap-2">
                                     <Badge variant={evidence.declaration.has_prior_employer ? 'default' : 'secondary'}>
@@ -118,6 +149,15 @@ export default function ComplianceEvidence() {
                                     )}
                                 </Form>
                             )}
+
+                            {can_manage && evidence.declaration && (
+                                <AttachDocumentForm
+                                    entityType="PriorEmployerDeclaration"
+                                    entityId={evidence.declaration.id}
+                                    employeeId={evidence.declaration.employee_id}
+                                    year={year}
+                                />
+                            )}
                         </CardContent>
                     </Card>
 
@@ -151,6 +191,14 @@ export default function ComplianceEvidence() {
                                             <p className="mt-1 text-muted-foreground">
                                                 The reference: {income.document_reference}
                                             </p>
+                                            {can_manage && (
+                                                <AttachDocumentForm
+                                                    entityType="PreviousEmployerIncome"
+                                                    entityId={income.id}
+                                                    employeeId={income.employee_id}
+                                                    year={year}
+                                                />
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -288,7 +336,7 @@ export default function ComplianceEvidence() {
                                 actually refunded. A computed difference is never a payment.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="flex flex-col gap-4">
                             {evidence.settlement ? (
                                 <div className="flex flex-col gap-2">
                                     <Badge>{evidence.settlement.settlement_type.replaceAll('_', ' ')}</Badge>
@@ -341,10 +389,120 @@ export default function ComplianceEvidence() {
                                     )}
                                 </Form>
                             )}
+
+                            {can_manage && evidence.settlement && (
+                                <AttachDocumentForm
+                                    entityType="YearEndTaxSettlement"
+                                    entityId={evidence.settlement.id}
+                                    employeeId={evidence.settlement.employee_id}
+                                    year={year}
+                                />
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Source documents</CardTitle>
+                            <CardDescription>
+                                The scans and the photographs stored behind the references of the year. A stored
+                                document is still an assertion of the employer: it is never a verified source until a
+                                reviewer checks it against the document it claims to be.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {documents.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">No source document was stored.</p>
+                            ) : (
+                                <ul className="flex flex-col gap-3">
+                                    {documents.map((document) => (
+                                        <li
+                                            key={document.id}
+                                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                                        >
+                                            <div className="flex flex-col gap-1">
+                                                <span className="font-medium">{document.original_name}</span>
+                                                <span className="text-muted-foreground">
+                                                    {evidenceLabel(document.entity_type)} · {document.content_type} ·{' '}
+                                                    {documentSize(document.byte_size)}
+                                                </span>
+                                                <span className="text-muted-foreground">
+                                                    SHA-256 {document.sha256.slice(0, 16)}… · stored{' '}
+                                                    {document.created_at.slice(0, 10)}
+                                                </span>
+                                            </div>
+                                            <a
+                                                href={`/compliance/documents/${document.id}/download`}
+                                                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                Download
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
             </AppLayout>
         </>
+    );
+}
+
+// AttachDocumentForm stores a source document behind one piece of evidence.
+//
+// The form posts the file as multipart data; Inertia detects the file and sends
+// the request as multipart/form-data. The document supports one evidence record:
+// the upload never stands alone.
+function AttachDocumentForm({
+    entityType,
+    entityId,
+    employeeId,
+    year,
+}: {
+    entityType: string;
+    entityId: string;
+    employeeId: string;
+    year: number;
+}) {
+    const fieldId = `document-${entityType}-${entityId}`;
+
+    return (
+        <Form action="/compliance/documents" method="post" className="flex flex-col gap-3 border-t pt-4">
+            {({ errors, processing }) => (
+                <FieldGroup>
+                    <input type="hidden" name="employee_id" value={employeeId} />
+                    <input type="hidden" name="entity_type" value={entityType} />
+                    <input type="hidden" name="entity_id" value={entityId} />
+                    <input type="hidden" name="year" value={year} />
+
+                    <Field data-invalid={Boolean(errors.document)}>
+                        <FieldLabel htmlFor={fieldId}>Source document</FieldLabel>
+                        <Input
+                            id={fieldId}
+                            name="document"
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png"
+                            required
+                            aria-invalid={Boolean(errors.document)}
+                        />
+                        <FieldError>{errors.document}</FieldError>
+                    </Field>
+
+                    <Button
+                        type="submit"
+                        size="sm"
+                        disabled={processing}
+                        data-icon="inline-start"
+                        className="self-start"
+                    >
+                        {processing && <Spinner />}
+                        {processing ? 'Uploading…' : 'Attach the document'}
+                    </Button>
+                </FieldGroup>
+            )}
+        </Form>
     );
 }

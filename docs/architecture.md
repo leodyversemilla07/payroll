@@ -33,6 +33,17 @@ The tax evidence is written once and never changed: the prior-employer declarati
 - A computed difference is never a payment: the settlement always recomputes the amount from the disbursed ledger.
 - The amounts of the evidence are the assertions of the employer. They are never independently verified, and never a proof of a filing.
 
+## The source documents of the evidence
+
+The scan or the photograph behind a reference string is stored by `services/compliancedocuments.go` and `handlers/compliance/documents.go`. Storing it does not verify it.
+
+- A document supports one evidence record — a declaration, a document of a previous employer, a remittance, a settlement, or a correction. It never stands alone: the target must exist in the organization.
+- Only a PDF, a JPEG, and a PNG are accepted, and the type is read from the bytes of the file, never from the name the uploader typed. The document holds at most 10 MiB.
+- The file is written to the documents disk under `organizations/{org}/compliance/{id}/{name}`, and the row keeps its SHA-256, so a reviewer can tell whether the stored bytes are the bytes that were uploaded.
+- The file is stored first and the row and the audit entry commit together; when the row cannot be written, the file is removed again, so no row points at a missing file and no orphan outlives a failed request.
+- Only the HR stores a document; anyone who may read the compliance evidence may download it. A document of another organization is hidden exactly as the evidence it supports is hidden.
+- A stored document is still an assertion of the employer. It is never a verified source until a reviewer checks it against the document it claims to be.
+
 ## The bank transmittal
 
 The file a bank reads to pay the employees of a run is built by `services/banktransmittal.go`. It holds only the accounts of the bank, and never a missing or a placeholder account number: an instruction that names no account is not a payment.

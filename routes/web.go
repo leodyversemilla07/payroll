@@ -117,6 +117,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/compliance/bir-1604c/download", compliance.DownloadAlphalist).Name("compliance.alphalist_download")
 		route.Get("/compliance/dole-13th-month", compliance.DoleReport).Name("compliance.dole_report")
 		route.Get("/compliance/dole-13th-month/download", compliance.DownloadDoleReport).Name("compliance.dole_report_download")
+		route.Post("/compliance/documents", compliance.Upload).Name("compliance.document_store")
+		route.Get("/compliance/documents/{document}/download", compliance.Download).Name("compliance.document_download")
 		route.Post("/notifications/read-all", notifications.MarkAllRead).Name("notifications.read_all")
 		route.Post("/notifications/{notification}/read", notifications.MarkRead).Name("notifications.read")
 		route.Post("/logout", sessions.Destroy).Name("logout")

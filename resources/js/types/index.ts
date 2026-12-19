@@ -643,3 +643,18 @@ export type TaxEvidence = {
     settlement: YearEndTaxSettlement | null;
     superseded: TaxEvidenceHistory;
 };
+
+export type ComplianceDocument = {
+    id: string;
+    organization_id: string;
+    employee_id?: string;
+    entity_type: string;
+    entity_id: string;
+    original_name: string;
+    content_type: string;
+    byte_size: number;
+    sha256: string;
+    storage_path: string;
+    uploaded_by_id: string;
+    created_at: string;
+};
