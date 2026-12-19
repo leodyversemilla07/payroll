@@ -258,6 +258,14 @@ export type Loan = {
     payment_count: number;
 };
 
+export type LoanSummary = {
+    active_count: number;
+    total_count: number;
+    total_balance_cents: number;
+    total_principal_cents: number;
+    total_amortization_per_cutoff_cents: number;
+};
+
 export type MyLoan = {
     id: string;
     employee_id: string;

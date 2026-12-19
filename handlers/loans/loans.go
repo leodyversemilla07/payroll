@@ -11,6 +11,7 @@ import (
 
 	"app/models"
 	"app/policies"
+	"app/services"
 )
 
 // Employee is the employee of the organization a loan may belong to.
@@ -114,9 +115,15 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	summary, err := services.LoanSummaryForOrganization(r.Context(), user.OrganizationID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Loans/Index", inertia.Props{
 		"loans":      loans,
 		"employees":  employees,
+		"summary":    summary,
 		"can_manage": user.Role.IsIn(models.PayrollRoles),
 	})
 }

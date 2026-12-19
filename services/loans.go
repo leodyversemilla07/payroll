@@ -36,6 +36,57 @@ var (
 	ErrLoanBalance = errors.New("loans: the payment is larger than the balance of the loan")
 )
 
+// LoanSummary is the aggregate of the loans of an organization.
+type LoanSummary struct {
+	// ActiveCount is the number of loans that are still open.
+	ActiveCount int `json:"active_count"`
+
+	// TotalCount is the number of loans the organization enrolled.
+	TotalCount int `json:"total_count"`
+
+	// TotalBalanceCents is the sum of the balances of the open loans.
+	TotalBalanceCents int64 `json:"total_balance_cents"`
+
+	// TotalPrincipalCents is the sum of the principals of the open loans.
+	TotalPrincipalCents int64 `json:"total_principal_cents"`
+
+	// TotalAmortizationPerCutoffCents is the sum of the amortization of the
+	// open loans — the amount a cutoff takes from each of them.
+	TotalAmortizationPerCutoffCents int64 `json:"total_amortization_per_cutoff_cents"`
+}
+
+// LoanSummaryForOrganization aggregates the loans of the organization.
+//
+// The sums cover the open loans — the ones the payroll still amortizes —
+// because a closed or settled loan holds no balance. The counts cover every
+// loan the organization enrolled.
+func LoanSummaryForOrganization(ctx context.Context, organizationID string) (LoanSummary, error) {
+	loans, err := model.Query[models.EmployeeLoan]().
+		Join("Employee", "EmployeeLoan.employeeId", "=", "Employee.id").
+		Where("Employee.organizationId", "=", organizationID).
+		Get(ctx)
+	if err != nil {
+		return LoanSummary{}, err
+	}
+
+	summary := LoanSummary{}
+
+	for _, loan := range loans {
+		summary.TotalCount++
+
+		if !loan.IsActive {
+			continue
+		}
+
+		summary.ActiveCount++
+		summary.TotalBalanceCents += loan.BalanceCents
+		summary.TotalPrincipalCents += loan.PrincipalCents
+		summary.TotalAmortizationPerCutoffCents += loan.AmortizationCents
+	}
+
+	return summary, nil
+}
+
 // LoanInput is the enrollment of an employee in a loan.
 type LoanInput struct {
 	OrganizationID string

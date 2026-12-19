@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
-import type { Loan, SharedProps } from '@/types';
+import type { Loan, LoanSummary, SharedProps } from '@/types';
 
 type LoansIndexProps = SharedProps & {
     loans: Loan[];
@@ -19,6 +19,7 @@ type LoansIndexProps = SharedProps & {
         first_name: string;
         last_name: string;
     }[];
+    summary: LoanSummary;
     can_manage: boolean;
 };
 
@@ -36,7 +37,7 @@ function pesos(cents: number): string {
 }
 
 export default function LoansIndex() {
-    const { loans, employees, can_manage } = usePage<LoansIndexProps>().props;
+    const { loans, employees, summary, can_manage } = usePage<LoansIndexProps>().props;
 
     return (
         <>
@@ -50,6 +51,37 @@ export default function LoansIndex() {
                             {loans.length === 1 ? '1 active loan' : `${loans.length} active loans`} in your
                             organization.
                         </p>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Open loans</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-2xl font-semibold">{summary.active_count}</CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Outstanding balance</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-2xl font-semibold">
+                                {pesos(summary.total_balance_cents)}
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Amortization per cutoff</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-2xl font-semibold">
+                                {pesos(summary.total_amortization_per_cutoff_cents)}
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Loans enrolled</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-2xl font-semibold">{summary.total_count}</CardContent>
+                        </Card>
                     </div>
 
                     <Card>
