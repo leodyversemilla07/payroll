@@ -39,6 +39,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/security", mfa.Security).Name("security")
+		route.Post("/security/mfa/setup", mfa.Setup).Name("security.mfa.setup")
+		route.Post("/security/mfa/confirm", mfa.Confirm).Name("security.mfa.confirm")
+		route.Post("/security/mfa/backup-codes", mfa.RegenerateBackupCodes).Name("security.mfa.backup_codes")
+		route.Post("/security/mfa/disable", mfa.Disable).Name("security.mfa.disable")
 		route.Get("/employees", employees.Index).Name("employees.index")
 		route.Get("/employees/create", employees.New).Name("employees.create")
 		route.Post("/employees", employees.Create).Name("employees.store")

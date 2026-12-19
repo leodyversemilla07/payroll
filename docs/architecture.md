@@ -15,6 +15,16 @@ The Laravel Go migrations own the schema of the domain. They are written idempot
 
 The Go baseline was verified column by column against the Prisma schema of the legacy stack — the column set, the types, the check constraints, the unique and index names, and the order of the labels of the PostgreSQL enums. `tests/feature/schema_test.go` keeps the whole domain honest.
 
+## The second factor of an account
+
+Every account manages its own multi-factor authentication on the security page (`handlers/mfa/enrollment.go`). It is the account holder's own: no one administers another account's second factor here.
+
+- Starting the setup stores a secret; it never turns the second factor on. The page shows the secret and its QR until the first code confirms it, so the page can be reloaded without losing the setup.
+- The first valid code turns the second factor on and generates ten backup codes. The codes are shown once and stored only as hashes.
+- Regenerating the backup codes and turning the second factor off both require the password, so a stolen session alone cannot lock the account holder out or remove the second factor. Turning it off also requires a valid code.
+- The secret ends at NULL when the second factor is turned off, and the row is written directly, because the column is cleared rather than merely changed.
+- Every change of the second factor writes an audit entry.
+
 ## The payroll engine
 
 `packages/payroll-engine` was the oracle of the Go port: it had run every payroll the employer ever paid. It is gone now, and `services/payroll` is the engine.

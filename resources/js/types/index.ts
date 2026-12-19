@@ -658,3 +658,10 @@ export type ComplianceDocument = {
     uploaded_by_id: string;
     created_at: string;
 };
+
+export type MfaState = {
+    enabled: boolean;
+    setup_pending?: boolean;
+    secret?: string;
+    qr?: string;
+};
