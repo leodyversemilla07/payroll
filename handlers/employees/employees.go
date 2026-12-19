@@ -85,5 +85,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Employees/Show", inertia.Props{"employee": employee})
+	user := models.CurrentUser(r)
+
+	return inertia.Render("Employees/Show", inertia.Props{
+		"employee":   employee,
+		"can_manage": user.Role.IsIn(models.HRRoles),
+	})
 }

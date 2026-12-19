@@ -1,13 +1,25 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/app-layout';
 import type { Employee, SharedProps } from '@/types';
 
 type EmployeesShowProps = SharedProps & {
     employee: Employee;
+    can_manage: boolean;
 };
 
 function formatDate(value: string | null): string {
@@ -19,7 +31,7 @@ function formatDate(value: string | null): string {
 }
 
 export default function EmployeesShow() {
-    const { employee } = usePage<EmployeesShowProps>().props;
+    const { employee, can_manage } = usePage<EmployeesShowProps>().props;
 
     const details = [
         { label: 'Employee number', value: employee.employee_number },
@@ -71,6 +83,35 @@ export default function EmployeesShow() {
                             </h1>
                             <Badge variant="outline">{employee.employment_status.replaceAll('_', ' ')}</Badge>
                             {employee.is_managerial && <Badge variant="secondary">Managerial</Badge>}
+                            {can_manage && (
+                                <Dialog>
+                                    <DialogTrigger className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                                        Delete the employee
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Delete this employee?</DialogTitle>
+                                            <DialogDescription>
+                                                The employee is deleted together with the compensation, the allowances,
+                                                the loans, the leave, the attendance, and the tax evidence that hang on
+                                                them. An employee linked to a login account or holding payslips is never
+                                                deleted: deactivate the account or update the employment status instead.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <DialogFooter>
+                                            <DialogClose className={buttonVariants({ variant: 'outline' })}>
+                                                Keep the employee
+                                            </DialogClose>
+                                            <Button
+                                                variant="destructive"
+                                                onClick={() => router.post(`/employees/${employee.id}/delete`)}
+                                            >
+                                                Delete the employee
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            )}
                         </div>
                         <p className="mt-2 text-muted-foreground">
                             {employee.employee_number} · {employee.employment_type.replaceAll('_', ' ')} ·{' '}

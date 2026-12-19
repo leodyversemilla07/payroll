@@ -422,6 +422,30 @@ func cents(value string) (int64, error) {
 	return amount, nil
 }
 
+// Destroy deletes an employee who has no login account and no payroll
+// records.
+//
+// The deletion is guarded: an employee linked to an account or holding
+// payslips is refused, and the employee's other records fall with them, as the
+// schema cascades them.
+func Destroy(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	if err := auth.Authorize(r, policies.ManageEmployees()); err != nil {
+		return web.Fail(err)
+	}
+
+	if err := services.DeleteEmployee(r.Context(), services.DeleteEmployeeInput{
+		OrganizationID: user.OrganizationID,
+		EmployeeID:     r.PathValue("employee"),
+		Actor:          services.Actor(user, r),
+	}); err != nil {
+		return fail(r, err)
+	}
+
+	return web.Redirect("/employees")
+}
+
 // fail turns the errors of the employee service into the response the
 // browser deserves.
 func fail(r *web.Request, err error) *web.Response {
@@ -434,7 +458,9 @@ func fail(r *web.Request, err error) *web.Response {
 		errors.Is(err, services.ErrEmployeeDepartment),
 		errors.Is(err, services.ErrEmployeeSchedule),
 		errors.Is(err, services.ErrEmployeeRate),
-		errors.Is(err, services.ErrEmployeeDates):
+		errors.Is(err, services.ErrEmployeeDates),
+		errors.Is(err, services.ErrEmployeeLinkedAccount),
+		errors.Is(err, services.ErrEmployeeHasPayroll):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	default:
 		return web.Fail(err)

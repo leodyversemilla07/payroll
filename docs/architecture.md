@@ -83,6 +83,7 @@ The employee and the compensation profile are written together (`services/employ
 - The rates are only recomputed when the form carries them, so a change of the department never rewrites the pay of the employee.
 - The email of an employee is unique in the organization, and the branch, the department, and the work schedule must belong to it.
 - The number of an employee is written once: the numbers of the employees who left stay unchanged.
+- An employee is deleted only when they have no login account and no payroll records: the account is deactivated first, and the payroll records are the history of the pay, so the employee is terminated instead. The employee's other records — the compensation, the allowances, the loans, the leave, the attendance, and the tax evidence — fall with them, as the schema cascades them.
 
 ## The holiday calendar and the working patterns
 

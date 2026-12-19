@@ -51,6 +51,7 @@ go run . queue:work         # the worker of the queues
 | The authorization: the roles and the policies of every action | `models/role.go`, `policies/` |
 | The employees, their departments, and their branches | `handlers/employees` |
 | The registration of the employees and their compensation profile | `handlers/employees/writes.go`, `services/employees.go` |
+| The deletion of an employee who has no account and no payroll records | `services/employees.go` |
 | The preview of the final pay of an employee | `services/finalpay.go` |
 | The notifications of the user | `handlers/notifications` |
 | The holiday calendar and the work schedules | `handlers/holidays` |

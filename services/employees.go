@@ -43,7 +43,89 @@ var (
 
 	// ErrEmployeeDates means the dates of the employee are impossible.
 	ErrEmployeeDates = errors.New("employees: the dates of the employee are impossible")
+
+	// ErrEmployeeLinkedAccount means the employee is linked to a login
+	// account. The account must be deactivated before the record is deleted,
+	// so an account never outlives the employee it signs in with.
+	ErrEmployeeLinkedAccount = errors.New("employees: the employee is linked to a login account; deactivate the account before deleting the record")
+
+	// ErrEmployeeHasPayroll means the employee holds payslips. The payroll
+	// records are the history of the pay; they are kept for the audit and the
+	// tax, and the employee is terminated instead of deleted.
+	ErrEmployeeHasPayroll = errors.New("employees: the employee has payroll records; update the employment status instead of deleting")
 )
+
+// DeleteEmployeeInput is the employee to delete.
+type DeleteEmployeeInput struct {
+	// OrganizationID is the employer the employee belongs to.
+	OrganizationID string
+
+	// EmployeeID is the employee to delete.
+	EmployeeID string
+
+	// Actor is the user who deletes the employee, for the audit entry.
+	Actor AuditActor
+}
+
+// DeleteEmployee deletes an employee who has no login account and no payroll
+// records.
+//
+// The deletion is guarded on purpose: an employee linked to a login account or
+// holding payslips is never deleted, because the account must be deactivated
+// first and the payroll records are the history of the pay. The employee's
+// other records — the compensation, the allowances, the loans, the leave, the
+// attendance, and the tax evidence — fall with the employee, as the schema
+// cascades them. This is why the guards matter: they keep the deletion to the
+// record that was made by mistake and never paid.
+func DeleteEmployee(ctx context.Context, input DeleteEmployeeInput) error {
+	return Serializable(ctx, func(ctx context.Context) error {
+		employee, err := model.Query[models.Employee]().
+			Where("id", "=", input.EmployeeID).
+			Where("organizationId", "=", input.OrganizationID).
+			First(ctx)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return ErrEmployeeNotFound
+			}
+
+			return err
+		}
+
+		if _, err := model.Query[models.User]().
+			Where("employeeId", "=", employee.ID).
+			First(ctx); err == nil {
+			return ErrEmployeeLinkedAccount
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+
+		payslips, err := db.Table("Payslip").
+			Where("employeeId", "=", employee.ID).
+			Count(ctx)
+		if err != nil {
+			return err
+		}
+
+		if payslips > 0 {
+			return ErrEmployeeHasPayroll
+		}
+
+		if err := model.Delete(ctx, &employee); err != nil {
+			return err
+		}
+
+		return Record(ctx, input.Actor, AuditEntry{
+			Action:     "DELETE",
+			EntityType: "Employee",
+			EntityID:   employee.ID,
+			PreviousValue: map[string]any{
+				"employee_number": employee.EmployeeNumber,
+				"name":            employee.FullName(),
+				"email":           employee.Email,
+			},
+		})
+	})
+}
 
 // DefaultWorkDayDivisor is the divisor of the standard Monday to Friday
 // year. An employee on a six-day (313) or a continuous-operations (365)
