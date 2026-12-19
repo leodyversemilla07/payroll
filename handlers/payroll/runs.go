@@ -208,7 +208,8 @@ func fail(r *web.Request, err error) *web.Response {
 	switch {
 	case errors.Is(err, services.ErrPayrollRunNotFound),
 		errors.Is(err, services.ErrThirteenthMonthNotFound),
-		errors.Is(err, services.ErrBankRunNotFound):
+		errors.Is(err, services.ErrBankRunNotFound),
+		errors.Is(err, services.ErrPayslipNotFound):
 		return web.Fail(auth.DenyAsNotFound())
 	case errors.Is(err, services.ErrInvalidPayrollTransition),
 		errors.Is(err, services.ErrPayrollDuplicateMonth),
@@ -233,7 +234,8 @@ func fail(r *web.Request, err error) *web.Response {
 		errors.Is(err, services.ErrBankAccountNumber),
 		errors.Is(err, services.ErrBankUnsafeField),
 		errors.Is(err, services.ErrBankFormat),
-		errors.Is(err, services.ErrRunHasNoPayslips):
+		errors.Is(err, services.ErrRunHasNoPayslips),
+		errors.Is(err, services.ErrPayslipEmail):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	case errors.Is(err, services.ErrThirteenthMonthYear):
 		return web.Invalid("cutoff_end", err.Error())

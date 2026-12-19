@@ -1,0 +1,24 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>The payslip is attached</h1>
+<p>
+    {{.EmployeeName}}, the payslip for {{.CutoffDescription}} is attached to this
+    email. The employer is {{.OrganizationName}} and the payment date is
+    {{.PaymentDate}}.
+</p>
+
+{{template "mail::panel" (render "opening" .)}}
+
+<p>
+    The payslip is attached as a protected PDF. Email is not a secure channel:
+    if this message does not look right, contact your employer instead of
+    opening the attachment. The pay itself stays inside the protected
+    attachment and is never repeated here.
+</p>
+{{end}}
+
+{{define "opening"}}
+<strong>How the attachment opens</strong><br>
+{{.PasswordHint}}
+{{end}}

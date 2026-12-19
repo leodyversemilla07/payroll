@@ -37,6 +37,13 @@ type PayslipDocument struct {
 
 	// PasswordHint tells the employee how the document opens.
 	PasswordHint string
+
+	// Employee, Run, and Organization are the context the document was drawn
+	// from, for the readers that carry it somewhere else — the payslip email,
+	// for one — so they never load it a second time.
+	Employee     *models.Employee
+	Run          *models.PayrollRun
+	Organization *models.Organization
 }
 
 // PayslipPDF renders the document of a payslip and stores it.
@@ -130,6 +137,9 @@ func PayslipPDF(ctx context.Context, payslipID, organizationID string) (PayslipD
 		StoragePath:  storagePath,
 		IsEncrypted:  password != "",
 		PasswordHint: PasswordHint(password),
+		Employee:     employee,
+		Run:          run,
+		Organization: &organization,
 	}
 
 	return document, nil

@@ -193,6 +193,7 @@ The document of a payslip is rendered (`services/payslippdf.go`).
 - The employee downloads the payslips of their own released runs: a run that is not approved and not disbursed is not theirs yet.
 - The staff download the payslips of the organization; a department manager only downloads the payslips of the department they manage.
 - A payslip of another organization is never found.
+- The same document can be sent to the employee by email (`services/payslipemail.go`, `mails/payslip.go`): the protected PDF is the attachment, and the body names the employer, the cutoff, and how the document opens — the pay is never repeated in the body. Queuing is not delivery: the email goes to the mail queue, and the `MAIL_MAILER` setting (the `log` mailer by default) decides whether it is logged or sent. An employee without an email address stops the run, so a payslip with nowhere to go is a fact the employer sees.
 
 ## The document of the year-end tax worksheet
 

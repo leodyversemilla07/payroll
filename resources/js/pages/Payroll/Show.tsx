@@ -177,6 +177,15 @@ export default function PayrollShow() {
                                     Download all (ZIP)
                                 </a>
                             )}
+
+                            {payslips.length > 0 && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => router.post(`/payroll/runs/${run.id}/payslips/email`)}
+                                >
+                                    Email all payslips
+                                </Button>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -198,6 +207,7 @@ export default function PayrollShow() {
                                             <TableHead className="text-right">Gross</TableHead>
                                             <TableHead className="text-right">Deductions</TableHead>
                                             <TableHead className="text-right">Net</TableHead>
+                                            <TableHead className="text-right">Action</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -220,6 +230,17 @@ export default function PayrollShow() {
                                                 </TableCell>
                                                 <TableCell className="text-right">
                                                     {pesos(payslip.net_pay_cents)}
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            router.post(`/payroll/payslips/${payslip.id}/email`)
+                                                        }
+                                                    >
+                                                        Email
+                                                    </Button>
                                                 </TableCell>
                                             </TableRow>
                                         ))}
