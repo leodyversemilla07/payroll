@@ -47,6 +47,7 @@ go run . queue:work         # the worker of the queues
 | The authentication: sign in, MFA, the sessions, the password reset | `handlers/sessions`, `handlers/mfa`, `handlers/passwords` |
 | The second factor of an account: the self-service MFA setup on the security page | `handlers/mfa/enrollment.go` |
 | The accounts of the organization: the HR creates them, changes their access, and links them to an employee | `handlers/users`, `services/users.go` |
+| My profile: the signed-in account and the employee record it acts for | `handlers/profile` |
 | The authorization: the roles and the policies of every action | `models/role.go`, `policies/` |
 | The employees, their departments, and their branches | `handlers/employees` |
 | The registration of the employees and their compensation profile | `handlers/employees/writes.go`, `services/employees.go` |

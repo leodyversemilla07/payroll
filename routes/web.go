@@ -18,6 +18,7 @@ import (
 	"app/handlers/notifications"
 	"app/handlers/passwords"
 	"app/handlers/payroll"
+	"app/handlers/profile"
 	"app/handlers/sessions"
 	"app/handlers/timekeeping"
 	"app/handlers/users"
@@ -40,6 +41,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/profile", profile.Show).Name("profile")
 		route.Get("/security", mfa.Security).Name("security")
 		route.Post("/security/mfa/setup", mfa.Setup).Name("security.mfa.setup")
 		route.Post("/security/mfa/confirm", mfa.Confirm).Name("security.mfa.confirm")

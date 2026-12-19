@@ -36,6 +36,8 @@ The HR administers the portal accounts on the accounts page (`handlers/users`, `
 - One employee record belongs to one account, so the link is guarded against a second account claiming the same employee.
 - Every change writes an audit entry.
 
+The account holder sees who they are on the profile page (`handlers/profile`): the account and the employee record it acts for, with the way to their own payslips, loans, leave, and attendance. The profile only reads the link; the HR makes it, and never the account holder for themselves.
+
 ## The payroll engine
 
 `packages/payroll-engine` was the oracle of the Go port: it had run every payroll the employer ever paid. It is gone now, and `services/payroll` is the engine.

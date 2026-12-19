@@ -122,7 +122,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
                     <div className="flex items-center gap-3">
                         {user && (
-                            <div className="hidden items-center gap-2 sm:flex">
+                            <Link
+                                href="/profile"
+                                className="hidden items-center gap-2 rounded-md px-2 py-1 hover:bg-muted sm:flex"
+                            >
                                 <Avatar className="size-8">
                                     <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
                                 </Avatar>
@@ -131,7 +134,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                     <p className="text-xs text-muted-foreground">{user.email}</p>
                                 </div>
                                 <Badge variant="outline">{user.role.replaceAll('_', ' ')}</Badge>
-                            </div>
+                            </Link>
                         )}
 
                         <Separator orientation="vertical" className="hidden h-6 sm:block" />
