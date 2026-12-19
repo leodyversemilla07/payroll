@@ -92,6 +92,14 @@ type RunInput struct {
 	// PaymentDate is the day the employer pays the run.
 	PaymentDate date.Date
 
+	// ExcludeRunID is a payroll run that the year-to-date figures must not
+	// count.
+	//
+	// The recomputation of a run (the shadow run) leaves the run out of the
+	// figures of the year: when the run was calculated, its own payslips
+	// were not written yet.
+	ExcludeRunID string
+
 	// Actor is the user who triggered the run.
 	Actor AuditActor
 }
@@ -803,22 +811,29 @@ func calculatePayslip(ctx context.Context, input RunInput, runID string, entry p
 	yearStart := date.Date{Year: input.CutoffEndDate.Year, Month: 1, Day: 1}
 	yearEnd := date.Date{Year: input.CutoffEndDate.Year + 1, Month: 1, Day: 1}
 
-	bucket, err := model.Query[models.Payslip]().
+	bucketQuery := model.Query[models.Payslip]().
 		Join("PayrollRun", "Payslip.payrollRunId", "=", "PayrollRun.id").
 		Where("Payslip.employeeId", "=", employee.ID).
 		Where("PayrollRun.cutoffEndDate", ">=", yearStart).
-		Where("PayrollRun.cutoffEndDate", "<", yearEnd).
-		Sum[int64](ctx, "Payslip.deMinimisExcessCents")
+		Where("PayrollRun.cutoffEndDate", "<", yearEnd)
+
+	bonusQuery := model.Query[models.Payslip]().
+		Join("PayrollRun", "Payslip.payrollRunId", "=", "PayrollRun.id").
+		Where("Payslip.employeeId", "=", employee.ID).
+		Where("PayrollRun.cutoffEndDate", ">=", yearStart).
+		Where("PayrollRun.cutoffEndDate", "<", yearEnd)
+
+	if input.ExcludeRunID != "" {
+		bucketQuery = bucketQuery.Where("PayrollRun.id", "<>", input.ExcludeRunID)
+		bonusQuery = bonusQuery.Where("PayrollRun.id", "<>", input.ExcludeRunID)
+	}
+
+	bucket, err := bucketQuery.Sum[int64](ctx, "Payslip.deMinimisExcessCents")
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return models.Payslip{}, nil, 0, err
 	}
 
-	bonuses, err := model.Query[models.Payslip]().
-		Join("PayrollRun", "Payslip.payrollRunId", "=", "PayrollRun.id").
-		Where("Payslip.employeeId", "=", employee.ID).
-		Where("PayrollRun.cutoffEndDate", ">=", yearStart).
-		Where("PayrollRun.cutoffEndDate", "<", yearEnd).
-		Sum[int64](ctx, "Payslip.bonusPaidCents")
+	bonuses, err := bonusQuery.Sum[int64](ctx, "Payslip.bonusPaidCents")
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return models.Payslip{}, nil, 0, err
 	}

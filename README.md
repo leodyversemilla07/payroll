@@ -61,6 +61,7 @@ go run . queue:work         # the worker of the queues
 | The loans and their amortization | `handlers/loans` |
 | The enrollment of the loans, their payments, and their closing | `services/loans.go` |
 | The payroll runs and the payslips | `handlers/payroll` |
+| The recomputation of a payroll run without writing | `services/shadowrun.go`, `commands/shadowrun.go` |
 | The document of a payslip | `services/payslippdf.go` |
 | The document of the year-end tax worksheet | `services/bir2316pdf.go` |
 | The cutoff of the month and its readiness score | `services/cutoffscheduler.go` |
@@ -74,6 +75,17 @@ go run . queue:work         # the worker of the queues
 `services/payroll` is the engine of the platform: the withholding tax of the TRAIN tables, the statutory contributions of SSS, PhilHealth and Pag-IBIG, the de minimis benefits, the DOLE premiums, the 13th-month pay, the SIL conversion of the leave, and the final pay of a separation.
 
 The engine is proven by the golden fixture at `services/payroll/testdata/golden.json`: the legacy TypeScript engine produced it over a wide range of inputs, and the Go tests compare every amount with it. Money is centavos in an `int64`, and no float ever touches an amount.
+
+## The shadow run of a payroll
+
+`payroll:shadow-run` recomputes a payroll run and compares every amount with the payslips that were written. It writes nothing: it reads the attendance, the pay, the allowances, and the loans of the cutoff, calculates the payslips again, and reports every amount that does not match.
+
+```
+laravel payroll:shadow-run --run=<run-id>
+laravel payroll:shadow-run --cutoff-start=2026-09-01 --cutoff-end=2026-09-15
+```
+
+The command is a review tool. It says where the recomputation and the recorded run disagree, and it never says that a payroll was correct. A difference is a question to answer — a change to the attendance, the pay, or an allowance after the run — not proof that the recorded run was wrong.
 
 ## The transactions of the domain
 

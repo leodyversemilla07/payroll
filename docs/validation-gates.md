@@ -13,8 +13,15 @@ The Laravel for Go application is the system. What it implements today:
 - **The leave workflow** (`services/leaves.go`): filing, decision, and the debit of the credits in one transaction.
 - **The year-end review** (`services/yearendtax.go`): the read-only queue, the worksheet of an employee, and the blocking of the missing evidence.
 - **The compliance exports** (`services/withholding.go`, `services/alphalist.go`, `services/dolereport.go`): the monthly withholding summary, the BIR 1604-C alphalist, and the DOLE 13th-month report.
+- **The compliance evidence write ledger** (`services/evidence.go`, `services/corrections.go`): the prior-employer declarations, the previous-employer income, the monthly remittances, the tax corrections, the year-end settlements, the 2316 issuance and voiding, each write-once and guarded by four-eyes and a source fingerprint.
+- **The bank transmittal** (`services/banktransmittal.go`): the review CSV of a disbursed run for one bank.
+- **The documents** (`services/payslippdf.go`, `services/bir2316pdf.go`): the payslip document and the year-end tax worksheet document, stored on the documents disk.
+- **The writes** (`services/employees.go`, `services/holidays.go`, `services/workschedules.go`, `services/loans.go`, `services/attendancewrites.go`, `services/leavecredits.go`, `services/leavepolicies.go`, `services/leavecancellation.go`): the registration and change of the employees, the holiday calendar and the work schedules, the loans and their payments, the punches, the corrections and the biometric import, the allocation of the leave credits, the leave policies, the accrual and the carryover, and the withdrawal and reversal of the leave.
+- **The cutoff of the month** (`services/cutoffscheduler.go`): the cutoff period and its readiness score, read-only.
+- **The final pay** (`services/finalpay.go`): the preview of a separation, which posts nothing.
+- **The shadow run** (`services/shadowrun.go`, `commands/shadowrun.go`): the recomputation of a payroll run and the comparison of every amount with the payslips that were written, without writing.
 
-What still waits for its port, and therefore still waits for its gates: the compliance evidence write ledger (the prior-employer declarations, the previous-employer income, the monthly remittances, the tax corrections, the year-end settlements, the 2316 issuance and voiding), the bank transmittal, the payslip PDFs, the writes of the employees, the work schedules, the holidays, the loans, and the attendance, the biometric import, the cutoff scheduler, and the final-pay posting.
+What still waits for its gates: the full shadow-run reconciliation of a live month against the former system, the regulatory sign-off of the tax tables and the worksheets, the bank file specifications, and the actual settlement reconciliation.
 
 ## Implemented development capabilities (not release approval)
 
