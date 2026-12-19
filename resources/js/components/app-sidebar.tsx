@@ -64,6 +64,10 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     const user = auth.user;
     const isStaff = Boolean(auth.abilities?.is_staff);
     const canManageUsers = Boolean(auth.abilities?.manage_users);
+    // The pages of my space read the payslips, the leave, the loans and the
+    // attendance of the linked employee; an account without an employee has
+    // none of them, and the pages refuse with a 404.
+    const hasEmployee = Boolean(user?.employee_id);
 
     const drafts: { title: string; items: NavItemDraft[] }[] = [
         {
@@ -140,8 +144,11 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 
     const sections: NavSection[] = drafts
         .filter((section) => {
-            if (section.title === 'Workspace' || section.title === 'My space' || section.title === 'Calendar') {
+            if (section.title === 'Workspace' || section.title === 'Calendar') {
                 return true;
+            }
+            if (section.title === 'My space') {
+                return hasEmployee;
             }
             if (section.title === 'Administration') {
                 return canManageUsers;
