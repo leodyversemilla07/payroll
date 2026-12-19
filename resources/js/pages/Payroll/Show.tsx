@@ -158,6 +158,30 @@ export default function PayrollShow() {
 
                     <Card>
                         <CardHeader>
+                            <CardTitle>Payslip documents</CardTitle>
+                            <CardDescription>
+                                The documents of the run, ready before they are asked for. Generating is not sending:
+                                the documents stay in the employer's storage until someone downloads them.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-2">
+                            <Button
+                                variant="outline"
+                                onClick={() => router.post(`/payroll/runs/${run.id}/payslips/generate`)}
+                            >
+                                Generate the documents
+                            </Button>
+
+                            {payslips.length > 0 && (
+                                <a href={`/payroll/runs/${run.id}/payslips.zip`} className={buttonVariants()}>
+                                    Download all (ZIP)
+                                </a>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
                             <CardTitle>Payslips</CardTitle>
                             <CardDescription>The pay of every employee of the run</CardDescription>
                         </CardHeader>

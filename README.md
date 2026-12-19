@@ -66,6 +66,7 @@ go run . queue:work         # the worker of the queues
 | The payroll runs and the payslips | `handlers/payroll` |
 | The recomputation of a payroll run without writing | `services/shadowrun.go`, `commands/shadowrun.go` |
 | The document of a payslip | `services/payslippdf.go` |
+| The documents of a payroll run: the batch generation and the ZIP bundle | `services/runpayslips.go` |
 | The document of the year-end tax worksheet | `services/bir2316pdf.go` |
 | The cutoff of the month and its readiness score | `services/cutoffscheduler.go` |
 | The bank transmittal of a run (BDO, BPI, UnionBank, Metrobank) | `handlers/payroll/transmittal.go`, `services/banktransmittal.go` |

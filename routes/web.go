@@ -95,6 +95,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/payroll/runs/{run}/cancel", payroll.Cancel).Name("payroll.cancel")
 		route.Get("/payroll/runs/{run}", payroll.Show).Name("payroll.run")
 		route.Get("/payroll/runs/{run}/transmittal/{bank}", payroll.Transmittal).Name("payroll.transmittal")
+		route.Post("/payroll/runs/{run}/payslips/generate", payroll.GenerateRunPayslipPDFs).Name("payroll.run_payslips_generate")
+		route.Get("/payroll/runs/{run}/payslips.zip", payroll.DownloadRunPayslipZIP).Name("payroll.run_payslips_zip")
 		route.Get("/payroll/payslips", payroll.Payslips).Name("payroll.payslips")
 		route.Get("/payroll/payslips/{payslip}", payroll.PayslipShow).Name("payroll.payslip")
 		route.Get("/payroll/payslips/{payslip}/pdf", payroll.PayslipPDF).Name("payroll.payslip_pdf")

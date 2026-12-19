@@ -232,7 +232,8 @@ func fail(r *web.Request, err error) *web.Response {
 		errors.Is(err, services.ErrBankNoPayslips),
 		errors.Is(err, services.ErrBankAccountNumber),
 		errors.Is(err, services.ErrBankUnsafeField),
-		errors.Is(err, services.ErrBankFormat):
+		errors.Is(err, services.ErrBankFormat),
+		errors.Is(err, services.ErrRunHasNoPayslips):
 		return web.Fail(web.Errorf(http.StatusUnprocessableEntity, "%s", err.Error()))
 	case errors.Is(err, services.ErrThirteenthMonthYear):
 		return web.Invalid("cutoff_end", err.Error())
