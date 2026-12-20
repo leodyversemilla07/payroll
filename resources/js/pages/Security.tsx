@@ -1,5 +1,4 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Form, Head, router, usePage } from '@inertiajs/react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,9 +16,7 @@ type SecurityProps = {
 export default function Security() {
     const page = usePage<SecurityProps>();
     const mfa = page.props.mfa;
-    const [backupCodes, setBackupCodes] = useState<string[] | undefined>(
-        page.flash.backupCodes as string[] | undefined,
-    );
+    const { backupCodes } = page.flash;
 
     return (
         <>
@@ -35,7 +32,7 @@ export default function Security() {
                         </p>
                     </div>
 
-                    {backupCodes && (
+                    {mfa.enabled && Array.isArray(backupCodes) && backupCodes.length > 0 && (
                         <Card className="border-amber-500/50">
                             <CardHeader>
                                 <CardTitle>Save your backup codes</CardTitle>
@@ -60,7 +57,7 @@ export default function Security() {
                                     variant="outline"
                                     size="sm"
                                     className="self-start"
-                                    onClick={() => setBackupCodes(undefined)}
+                                    onClick={() => router.flash('backupCodes', undefined)}
                                 >
                                     I have saved them
                                 </Button>
