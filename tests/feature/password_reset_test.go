@@ -12,7 +12,7 @@ import (
 	"app/tests"
 )
 
-func TestUsersCanRequestAPasswordResetLink(t *testing.T) {
+func TestUsersCanResetTheirPasswordFromEmail(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
 	user := client.Create(factories.User)
@@ -37,6 +37,16 @@ func TestUsersCanRequestAPasswordResetLink(t *testing.T) {
 		"password":              {"new-secure-password"},
 		"password_confirmation": {"new-secure-password"},
 	}).AssertRedirect("/login")
+
+	client.Get(link.RequestURI()).AssertOK().AssertInertia("Auth/ResetLinkExpired")
+	client.Post("/login", url.Values{
+		"email":    {user.Email},
+		"password": {"password"},
+	}).AssertInvalid("email").AssertGuest()
+	client.Post("/login", url.Values{
+		"email":    {user.Email},
+		"password": {"new-secure-password"},
+	}).AssertRedirect("/dashboard").AssertAuthenticatedAs(&user)
 }
 
 func TestExpiredPasswordResetLinksAreRejected(t *testing.T) {
