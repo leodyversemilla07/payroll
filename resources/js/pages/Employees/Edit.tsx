@@ -46,6 +46,9 @@ export default function EmployeesEdit({
                         action={`/employees/${employee.id}`}
                         values={{
                             id: employee.id,
+                            branch_id: employee.branch_id,
+                            department_id: employee.department_id,
+                            work_schedule_id: employee.work_schedule_id ?? '',
                             employee_number: employee.employee_number,
                             first_name: employee.first_name,
                             middle_name: employee.middle_name ?? '',
