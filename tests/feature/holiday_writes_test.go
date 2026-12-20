@@ -199,8 +199,8 @@ func TestTheNationalHolidaysOfTheYearAreWritten(t *testing.T) {
 
 	admin := client.Create(factories.User.State(factories.HRAdmin).Recycle(organization))
 
-	client.ActingAs(&admin).Post("/holidays/presets?year=2026", url.Values{}).
-		AssertRedirectContains("/holidays")
+	client.ActingAs(&admin).Post("/holidays/presets", url.Values{"year": {"2026"}}).
+		AssertRedirect("/holidays?year=2026")
 
 	holidays, err := model.Query[models.HolidayCalendar]().
 		Where("organizationId", "=", organization.ID).
@@ -259,11 +259,11 @@ func TestTheNationalHolidaysAreNeverWrittenTwice(t *testing.T) {
 
 	admin := client.Create(factories.User.State(factories.HRAdmin).Recycle(organization))
 
-	client.ActingAs(&admin).Post("/holidays/presets?year=2026", url.Values{}).
-		AssertRedirectContains("/holidays")
+	client.ActingAs(&admin).Post("/holidays/presets", url.Values{"year": {"2026"}}).
+		AssertRedirect("/holidays?year=2026")
 
-	client.ActingAs(&admin).Post("/holidays/presets?year=2026", url.Values{}).
-		AssertRedirectContains("/holidays")
+	client.ActingAs(&admin).Post("/holidays/presets", url.Values{"year": {"2026"}}).
+		AssertRedirect("/holidays?year=2026")
 
 	count, err := model.Query[models.HolidayCalendar]().
 		Where("organizationId", "=", organization.ID).
@@ -287,7 +287,7 @@ func TestTheImpossibleYearOfTheNationalHolidaysIsRefused(t *testing.T) {
 
 	client.WithoutRedirects().
 		ActingAs(&admin).
-		Post("/holidays/presets?year=1800", url.Values{}).
+		Post("/holidays/presets", url.Values{"year": {"1800"}}).
 		AssertFound().
 		AssertInvalid("year")
 }

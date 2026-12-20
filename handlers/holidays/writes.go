@@ -164,6 +164,16 @@ func Destroy(r *web.Request) *web.Response {
 	return web.Redirect("/holidays")
 }
 
+type PresetsInput struct {
+	Year int `json:"year"`
+}
+
+func (p *PresetsInput) Rules() validation.Rules {
+	return validation.For(p,
+		rule.Field(&p.Year, rule.Required, rule.Min(2000), rule.Max(2100)),
+	)
+}
+
 // Presets writes the national holidays of a year.
 //
 // The dates the organization already configured are left alone, so the
@@ -175,12 +185,12 @@ func Presets(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	year, err := strconv.Atoi(r.URL.Query().Get("year"))
-	if err != nil || year < 2000 || year > 2100 {
-		return web.Invalid("year", "The year must be between 2000 and 2100.")
+	input, err := r.Validate[PresetsInput]()
+	if err != nil {
+		return web.Fail(err)
 	}
 
-	written, err := services.PopulateNationalPresets(r.Context(), user.OrganizationID, year, services.Actor(user, r))
+	written, err := services.PopulateNationalPresets(r.Context(), user.OrganizationID, input.Year, services.Actor(user, r))
 	if err != nil {
 		return fail(r, err)
 	}
@@ -190,7 +200,7 @@ func Presets(r *web.Request) *web.Response {
 		"message": strconv.Itoa(len(written)) + " national holidays were written to the calendar.",
 	})
 
-	return web.Redirect("/holidays?year=" + strconv.Itoa(year))
+	return web.Redirect("/holidays?year=" + strconv.Itoa(input.Year))
 }
 
 // fail turns the errors of the holiday service into the response the browser
