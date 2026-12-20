@@ -35,7 +35,7 @@ export default function TimekeepingMine() {
                     <Card>
                         <CardHeader>
                             <CardTitle>Daily time records</CardTitle>
-                            <CardDescription>Every day the payroll may count</CardDescription>
+                            <CardDescription>Times are shown in Philippine time.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {records.length === 0 ? (

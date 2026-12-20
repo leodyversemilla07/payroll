@@ -362,7 +362,12 @@ func optionalInstant(value string, day date.Date) (*time.Time, error) {
 		return &instant, nil
 	}
 
-	instant, err := time.ParseInLocation("2006-01-02T15:04", trimmed, services.Philippine)
+	layout := "2006-01-02T15:04"
+	if len(trimmed) > len(layout) {
+		layout = "2006-01-02T15:04:05"
+	}
+
+	instant, err := time.ParseInLocation(layout, trimmed, services.Philippine)
 	if err != nil {
 		return nil, err
 	}

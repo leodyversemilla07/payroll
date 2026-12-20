@@ -207,6 +207,11 @@ func Recent(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	for i := range attendance {
+		attendance[i].TimeIn = philippinePunch(attendance[i].TimeIn)
+		attendance[i].TimeOut = philippinePunch(attendance[i].TimeOut)
+	}
+
 	employees, err := db.Table("Employee").
 		Select(
 			"Employee.id",
@@ -252,7 +257,7 @@ type RecentRecord struct {
 
 // records reads the attendance of an employee between two days.
 func records(r *web.Request, employeeID, organizationID string, start, end date.Date) ([]Record, error) {
-	return db.Table("DailyTimeRecord").
+	attendance, err := db.Table("DailyTimeRecord").
 		Select(
 			"DailyTimeRecord.id",
 			"DailyTimeRecord.employeeId",
@@ -278,6 +283,26 @@ func records(r *web.Request, employeeID, organizationID string, start, end date.
 		WhereBetween("DailyTimeRecord.date", start, end).
 		OrderBy("DailyTimeRecord.date").
 		Get[Record](r.Context())
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range attendance {
+		attendance[i].TimeIn = philippinePunch(attendance[i].TimeIn)
+		attendance[i].TimeOut = philippinePunch(attendance[i].TimeOut)
+	}
+
+	return attendance, nil
+}
+
+// Keep the civil time in the serialized punch so attendance forms do not depend on the browser's time zone.
+func philippinePunch(punch *time.Time) *time.Time {
+	if punch == nil {
+		return nil
+	}
+
+	local := punch.In(services.Philippine)
+	return &local
 }
 
 // range_ reads the days of the attendance range.

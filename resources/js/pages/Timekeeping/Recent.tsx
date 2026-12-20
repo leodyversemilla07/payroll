@@ -63,7 +63,7 @@ export default function TimekeepingRecent() {
                     <Card>
                         <CardHeader>
                             <CardTitle>Recent records</CardTitle>
-                            <CardDescription>The attendance of the employer, newest first</CardDescription>
+                            <CardDescription>Newest first. Times are shown in Philippine time.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {records.length === 0 ? (
@@ -202,9 +202,11 @@ export default function TimekeepingRecent() {
                                                                                         <Input
                                                                                             id="time_in"
                                                                                             name="time_in"
-                                                                                            type="time"
-                                                                                            defaultValue={clock(
-                                                                                                record.time_in,
+                                                                                            type="datetime-local"
+                                                                                            step={1}
+                                                                                            defaultValue={record.time_in?.slice(
+                                                                                                0,
+                                                                                                19,
                                                                                             )}
                                                                                             aria-invalid={Boolean(
                                                                                                 errors.time_in,
@@ -226,9 +228,11 @@ export default function TimekeepingRecent() {
                                                                                         <Input
                                                                                             id="time_out"
                                                                                             name="time_out"
-                                                                                            type="time"
-                                                                                            defaultValue={clock(
-                                                                                                record.time_out,
+                                                                                            type="datetime-local"
+                                                                                            step={1}
+                                                                                            defaultValue={record.time_out?.slice(
+                                                                                                0,
+                                                                                                19,
                                                                                             )}
                                                                                             aria-invalid={Boolean(
                                                                                                 errors.time_out,

@@ -144,10 +144,10 @@ func TestTheAttendanceIsCorrected(t *testing.T) {
 		"employee_id":           {employee.ID},
 		"date":                  {record.Date.String()},
 		"expected_updated_at":   {record.UpdatedAt.UTC().Format(time.RFC3339Nano)},
-		"correction_reason":     {"The device read the punch late"},
+		"correction_reason":     {"Verified overnight shift"},
 		"day_type":              {"REGULAR_WORKDAY"},
-		"time_in":               {"09:00"},
-		"time_out":              {"18:00"},
+		"time_in":               {record.Date.String() + "T22:00:05"},
+		"time_out":              {record.Date.AddDays(1).String() + "T07:00:45"},
 		"actual_worked_minutes": {"480"},
 		"tardiness_minutes":     {"0"},
 		"undertime_minutes":     {"0"},
@@ -170,6 +170,12 @@ func TestTheAttendanceIsCorrected(t *testing.T) {
 	if updated.ActualWorkedMinutes != 480 {
 		t.Fatalf("the record holds %d worked minutes, expected 480", updated.ActualWorkedMinutes)
 	}
+
+	client.ActingAs(&specialist).Get("/attendance").
+		AssertOK().
+		AssertInertia("Timekeeping/Recent").
+		AssertProp("records.0.time_in", record.Date.String()+"T22:00:05+08:00").
+		AssertProp("records.0.time_out", record.Date.AddDays(1).String()+"T07:00:45+08:00")
 }
 
 // TestTheAttendanceThatChangedIsNeverOverwritten proves that a record that
