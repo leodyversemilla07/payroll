@@ -41,7 +41,7 @@ function sequenceLabel(sequence: string): string {
 }
 
 export default function PayrollCutoff() {
-    const { alert } = usePage<PayrollCutoffProps>().props;
+    const { alert, auth } = usePage<PayrollCutoffProps>().props;
 
     const cutoff = alert.cutoff;
 
@@ -61,9 +61,11 @@ export default function PayrollCutoff() {
                             </p>
                         </div>
 
-                        <Link href="/payroll/runs/create" className={buttonVariants()}>
-                            New payroll run
-                        </Link>
+                        {auth.abilities?.trigger_payroll && (
+                            <Link href="/payroll/runs/create" className={buttonVariants()}>
+                                New payroll run
+                            </Link>
+                        )}
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

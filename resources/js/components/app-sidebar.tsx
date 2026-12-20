@@ -45,6 +45,7 @@ type NavItemDraft = {
     url: string;
     icon: LucideIcon;
     exclude?: string[];
+    visible?: boolean;
 };
 
 // isActive marks a nav item active when the current URL is the item itself or
@@ -94,7 +95,12 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             title: 'Payroll',
             items: [
                 { title: 'Payroll runs', url: '/payroll/runs', icon: ReceiptText },
-                { title: 'New run', url: '/payroll/runs/create', icon: FilePlus2 },
+                {
+                    title: 'New run',
+                    url: '/payroll/runs/create',
+                    icon: FilePlus2,
+                    visible: Boolean(auth.abilities?.trigger_payroll),
+                },
                 { title: 'The cutoff', url: '/payroll/cutoff', icon: CalendarRange },
             ],
         },
@@ -157,12 +163,14 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
         })
         .map((section) => ({
             title: section.title,
-            items: section.items.map((item) => ({
-                title: item.title,
-                url: item.url,
-                icon: item.icon,
-                isActive: isActiveItem(item.url, url, item.exclude),
-            })),
+            items: section.items
+                .filter((item) => item.visible !== false)
+                .map((item) => ({
+                    title: item.title,
+                    url: item.url,
+                    icon: item.icon,
+                    isActive: isActiveItem(item.url, url, item.exclude),
+                })),
         }));
 
     return (
