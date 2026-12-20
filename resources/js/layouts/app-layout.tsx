@@ -22,6 +22,7 @@ const sectionLabels: { prefix: string; label: string }[] = [
     { prefix: '/compliance', label: 'Compliance' },
     { prefix: '/users', label: 'Accounts' },
     { prefix: '/notifications', label: 'Notifications' },
+    { prefix: '/profile', label: 'My profile' },
     { prefix: '/security', label: 'Security' },
 ];
 
@@ -46,7 +47,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                         </Breadcrumb>
                     )}
                 </header>
-                <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 md:p-6">{children}</main>
+                <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 md:p-6">{children}</div>
             </SidebarInset>
         </SidebarProvider>
     );
