@@ -8,6 +8,7 @@ import type { YearEndTaxWorksheet } from '@/types';
 
 type YearEndTaxShowProps = {
     worksheet: YearEndTaxWorksheet;
+    employee_id: string;
     year: number;
 };
 
@@ -16,7 +17,7 @@ function pesos(cents: number): string {
 }
 
 export default function YearEndTaxShow() {
-    const { worksheet, year } = usePage<YearEndTaxShowProps>().props;
+    const { worksheet, employee_id, year } = usePage<YearEndTaxShowProps>().props;
 
     const certificate = worksheet.certificate;
     const partIVA = certificate.part_iv_a;
@@ -41,12 +42,7 @@ export default function YearEndTaxShow() {
 
                         <div className="flex flex-wrap gap-2">
                             <a
-                                href={
-                                    '/compliance/year-end/' +
-                                    certificate.employee.employee_number +
-                                    '/bir-2316.pdf?year=' +
-                                    year
-                                }
+                                href={`/compliance/year-end/${employee_id}/bir-2316.pdf?year=${year}`}
                                 className={buttonVariants()}
                                 target="_blank"
                                 rel="noreferrer"

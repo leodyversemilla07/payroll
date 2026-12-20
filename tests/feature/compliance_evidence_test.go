@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"testing"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
@@ -42,13 +43,25 @@ func TestThePriorEmployerDeclarationUnblocksTheReview(t *testing.T) {
 				Etc()
 		})
 
+	evidencePath := "/compliance/year-end/" + employee.ID + "/evidence?year=2026"
+	client.ActingAs(&admin).Get(evidencePath).
+		AssertOK().
+		AssertInertia("Compliance/Evidence").
+		AssertProp("employee_id", employee.ID).
+		AssertProp("evidence.declaration", nil)
+
 	client.ActingAs(&admin).
 		Post("/compliance/year-end/"+employee.ID+"/declaration", url.Values{
 			"tax_year":           {"2026"},
 			"has_prior_employer": {"false"},
 			"source_reference":   {"No previous employer, certified by the employee."},
 		}).
-		AssertRedirectContains("/compliance/year-end/" + employee.ID)
+		AssertRedirect(evidencePath)
+
+	client.ActingAs(&admin).Get(evidencePath).
+		AssertOK().
+		AssertInertia("Compliance/Evidence").
+		AssertProp("evidence.declaration.source_reference", "No previous employer, certified by the employee.")
 
 	client.ActingAs(&admin).Get("/compliance/year-end?year=2026").
 		AssertInertiaMatches(func(props *webtest.JSON) {
@@ -443,6 +456,65 @@ func TestTheCertificateIsNotIssuedWhileTheEvidenceIsIncomplete(t *testing.T) {
 	client.ActingAs(&admin).
 		Post("/compliance/year-end/"+employee.ID+"/issuance?year=2026", url.Values{}).
 		AssertUnprocessable()
+}
+
+func TestDecemberDeficiencySettlementRecordsEvidenceWithoutChangingPayroll(t *testing.T) {
+	client := tests.New(t)
+	organization := client.Create(factories.Organization)
+	employee := yearEndEmployee(t, client, organization)
+	admin := evidenceUser(t, client, organization)
+
+	run := yearEndRun(t, client, organization)
+	if err := model.Update(client.Context(), &run, db.Values{
+		"cutoffStartDate": "2026-12-01",
+		"cutoffEndDate":   "2026-12-15",
+		"paymentDate":     "2026-12-20",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payslip := yearEndPayslip(t, client, run, employee, 30_000_000, 0, 0, 0, 0)
+	yearEndDeclaration(t, client, organization, employee, admin)
+	yearEndRemittance(t, client, organization, admin, 12, 0)
+
+	path := "/compliance/year-end/" + employee.ID
+	form := url.Values{
+		"tax_year":           {"2026"},
+		"settlement_date":    {"2026-12-20"},
+		"document_reference": {"Sandbox reference for the recorded deficiency."},
+	}
+	client.ActingAs(&admin).Post(path+"/settlement", form).AssertRedirect(path + "?year=2026")
+	client.ActingAs(&admin).Post(path+"/settlement", form).AssertConflict()
+	client.ActingAs(&admin).Get(path+"/evidence?year=2026").
+		AssertOK().
+		AssertInertia("Compliance/Evidence").
+		AssertProp("evidence.settlement.settlement_type", string(models.SettlementDeficiencyWithheld)).
+		AssertProp("evidence.settlement.settled_cents", 750_000)
+	client.ActingAs(&admin).Get(path+"?year=2026").
+		AssertOK().
+		AssertProp("worksheet.remaining_difference_cents", 0)
+	client.AssertDatabaseHas("Payslip", db.Values{"id": payslip.ID, "netPayCents": payslip.NetPayCents})
+}
+
+func TestIssuanceRequiresReconciledMonthlyRemittances(t *testing.T) {
+	client := tests.New(t)
+	organization := client.Create(factories.Organization)
+	employee := yearEndEmployee(t, client, organization)
+	run := yearEndRun(t, client, organization)
+	yearEndPayslip(t, client, run, employee, 1200000, 180000, 35000, 30000, 0)
+
+	admin := evidenceUser(t, client, organization)
+	path := "/compliance/year-end/" + employee.ID
+	client.ActingAs(&admin).Post(path+"/declaration", url.Values{
+		"tax_year":           {"2026"},
+		"has_prior_employer": {"false"},
+		"source_reference":   {"The employee reported no previous employer."},
+	}).AssertRedirect(path + "/evidence?year=2026")
+
+	issuance := path + "/issuance?year=2026"
+	client.ActingAs(&admin).Post(issuance, url.Values{}).AssertUnprocessable()
+	yearEndRemittance(t, client, organization, admin, 6, 100)
+	client.ActingAs(&admin).Post(issuance, url.Values{}).AssertUnprocessable()
+	client.AssertDatabaseCount("Bir2316Issuance", 0)
 }
 
 // changeDeclaration writes a higher version of the declaration of an

@@ -180,10 +180,11 @@ func Evidence(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Compliance/Evidence", inertia.Props{
-		"evidence":   evidence,
-		"year":       year,
-		"documents":  documents,
-		"can_manage": user.Role.IsIn(models.HRRoles),
+		"evidence":    evidence,
+		"employee_id": employeeID,
+		"year":        year,
+		"documents":   documents,
+		"can_manage":  user.Role.IsIn(models.HRRoles),
 	})
 }
 
@@ -213,7 +214,7 @@ func StoreDeclaration(r *web.Request) *web.Response {
 		return fail(r, err)
 	}
 
-	return web.Redirect("/compliance/year-end/" + r.PathValue("employee") + "?year=" + strconv.Itoa(input.TaxYear))
+	return web.Redirect("/compliance/year-end/" + r.PathValue("employee") + "/evidence?year=" + strconv.Itoa(input.TaxYear))
 }
 
 // StorePreviousIncome transcribes a document of a previous employer.

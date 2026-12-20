@@ -11,6 +11,7 @@ import type { ComplianceDocument, TaxEvidence } from '@/types';
 
 type EvidenceProps = {
     evidence: TaxEvidence;
+    employee_id: string;
     year: number;
     documents: ComplianceDocument[];
     can_manage: boolean;
@@ -50,8 +51,7 @@ function documentSize(size: number): string {
 }
 
 export default function ComplianceEvidence() {
-    const { evidence, year, documents, can_manage } = usePage<EvidenceProps>().props;
-    const employeeID = evidence.declaration?.employee_id ?? evidence.previous_employers[0]?.employee_id ?? '';
+    const { evidence, employee_id: employeeID, year, documents, can_manage } = usePage<EvidenceProps>().props;
 
     return (
         <>
@@ -105,7 +105,7 @@ export default function ComplianceEvidence() {
                                         {evidence.declaration.version}
                                     </p>
                                 </div>
-                            ) : (
+                            ) : can_manage ? (
                                 <Form
                                     action={`/compliance/year-end/${employeeID}/declaration`}
                                     method="post"
@@ -148,6 +148,8 @@ export default function ComplianceEvidence() {
                                         </FieldGroup>
                                     )}
                                 </Form>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">No declaration has been recorded.</p>
                             )}
 
                             {can_manage && evidence.declaration && (

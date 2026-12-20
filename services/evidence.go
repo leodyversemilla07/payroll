@@ -503,6 +503,10 @@ func IssueBir2316(ctx context.Context, input IssuanceInput) (models.Bir2316Issua
 			return err
 		}
 
+		if len(review.MissingRemittanceMonths) > 0 || len(review.MismatchedRemittanceMonths) > 0 {
+			return fmt.Errorf("%w: reconcile the monthly remittance evidence first", ErrEvidenceIncomplete)
+		}
+
 		row, ok := findYearEndRow(review, input.EmployeeID)
 		if !ok || row.Status == YearEndBlockedReview {
 			return ErrEvidenceIncomplete

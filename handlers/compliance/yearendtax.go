@@ -69,13 +69,15 @@ func Show(r *web.Request) *web.Response {
 		year = parsed
 	}
 
-	worksheet, err := services.YearEndEmployeeWorksheet(r.Context(), r.PathValue("employee"), user.OrganizationID, year)
+	employeeID := r.PathValue("employee")
+	worksheet, err := services.YearEndEmployeeWorksheet(r.Context(), employeeID, user.OrganizationID, year)
 	if err != nil {
 		return fail(r, err)
 	}
 
 	return inertia.Render("Compliance/YearEndTaxShow", inertia.Props{
-		"worksheet": worksheet,
-		"year":      year,
+		"worksheet":   worksheet,
+		"employee_id": employeeID,
+		"year":        year,
 	})
 }
