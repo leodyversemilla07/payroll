@@ -77,7 +77,7 @@ func Cancel(r *web.Request) *web.Response {
 		"message": "The leave request was cancelled.",
 	})
 
-	return web.Redirect("/leaves/requests?employee_id=" + result.Request.EmployeeID)
+	return web.Redirect("/leaves/requests?employee_id=" + result.Request.EmployeeID + "&year=" + strconv.Itoa(result.Request.StartDate.Year))
 }
 
 // SilPreview reads what the cash monetization of the unused leave of an

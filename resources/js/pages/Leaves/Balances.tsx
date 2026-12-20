@@ -1,6 +1,6 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -29,11 +29,19 @@ export default function LeavesBalances() {
 
             <AppLayout>
                 <div className="flex flex-col gap-6">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">Leave balances</h1>
-                        <p className="mt-2 text-muted-foreground">
-                            The leave credits of {fullName(employee)} for {year}.
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold tracking-tight">Leave balances</h1>
+                            <p className="mt-2 text-muted-foreground">
+                                The leave credits of {fullName(employee)} for {year}.
+                            </p>
+                        </div>
+                        <Link
+                            href={`/leaves/requests?employee_id=${employee.id}&year=${year}`}
+                            className={buttonVariants({ variant: 'outline' })}
+                        >
+                            View leave requests
+                        </Link>
                     </div>
 
                     <Card>

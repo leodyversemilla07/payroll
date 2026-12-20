@@ -1,6 +1,7 @@
 package leaves
 
 import (
+	"net/http"
 	"strconv"
 	"time"
 
@@ -37,7 +38,6 @@ type Filters struct {
 // Rules validates the query parameters of the leave reads.
 func (f Filters) Rules() validation.Rules {
 	return validation.For(&f,
-		rule.Field(&f.EmployeeID, rule.Required),
 		rule.Field(&f.Year, rule.Min(2000), rule.Max(2100)),
 		rule.Field(&f.Status, rule.In("PENDING", "APPROVED", "REJECTED", "CANCELLED")),
 		rule.Field(&f.Limit, rule.Min(1), rule.Max(200)),
@@ -179,7 +179,7 @@ func Requests(r *web.Request) *web.Response {
 		"employee":     employeeSummary(r, employee),
 		"year":         filters.Year,
 		"status":       filters.Status,
-		"can_withdraw": (owner || staff) && !hr || hr,
+		"can_withdraw": owner || staff,
 		"can_reverse":  hr && !owner,
 	})
 }
@@ -296,6 +296,14 @@ func read(r *web.Request) (Filters, *models.Employee, *web.Response) {
 		return filters, nil, web.Fail(err)
 	}
 
+	user := models.CurrentUser(r)
+	if filters.EmployeeID == "" {
+		if user.EmployeeID == nil {
+			return filters, nil, web.Fail(web.Errorf(http.StatusBadRequest, "The employee must be named."))
+		}
+		filters.EmployeeID = *user.EmployeeID
+	}
+
 	// The framework ignores an optional query parameter that fails its rule,
 	// and an impossible year must not widen the leave history without a word.
 	if raw := r.URL.Query().Get("year"); raw != "" {
@@ -318,7 +326,7 @@ func read(r *web.Request) (Filters, *models.Employee, *web.Response) {
 
 	employee, err := model.Query[models.Employee]().
 		Where("id", "=", filters.EmployeeID).
-		Where("organizationId", "=", models.CurrentUser(r).OrganizationID).
+		Where("organizationId", "=", user.OrganizationID).
 		First(r.Context())
 	if err != nil {
 		return filters, nil, web.Fail(auth.DenyAsNotFound())

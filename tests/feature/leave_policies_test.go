@@ -140,6 +140,9 @@ func TestThePolicyIsChanged(t *testing.T) {
 	client.ActingAs(&admin).Post("/leaves/policies/"+policy.ID, form).
 		AssertRedirectContains("/leaves/policies")
 
+	client.ActingAs(&admin).Post("/leaves/policies/"+policy.ID, url.Values{"annual_credits": {"24"}}).
+		AssertRedirectContains("/leaves/policies")
+
 	updated, err := model.Query[models.LeavePolicy]().
 		Where("id", "=", policy.ID).
 		First(client.Context())
@@ -147,8 +150,8 @@ func TestThePolicyIsChanged(t *testing.T) {
 		t.Fatalf("the policy could not be read: %s", err.Error())
 	}
 
-	if !updated.AnnualCredits.Equal(numeric.MustParse("20")) {
-		t.Fatalf("the policy grants %s credits, expected 20", updated.AnnualCredits.String())
+	if !updated.AnnualCredits.Equal(numeric.MustParse("24")) {
+		t.Fatalf("the policy grants %s credits, expected 24", updated.AnnualCredits.String())
 	}
 
 	if updated.AccrualFrequency != models.AccrualMonthly {

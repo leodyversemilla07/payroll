@@ -50,7 +50,11 @@ func TestThePendingLeaveIsWithdrawn(t *testing.T) {
 	}
 
 	if updated.CancelledFromStatus == nil || *updated.CancelledFromStatus != models.LeavePending {
-		t.Fatalf("the request does not remember the status it came from")
+		t.Fatal("the request does not remember the status it came from")
+	}
+
+	if updated.CancellationReason == nil || *updated.CancellationReason != "The plans of the employee changed" {
+		t.Fatal("the request does not record the reason for withdrawal")
 	}
 }
 

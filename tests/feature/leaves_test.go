@@ -19,9 +19,10 @@ func TestAnEmployeeReadsTheirOwnLeaveBalances(t *testing.T) {
 
 	balance := client.Create(factories.LeaveBalance.Recycle(employee))
 
-	client.ActingAs(&user).Get("/leaves/balances?employee_id="+employee.ID).
+	client.ActingAs(&user).Get("/leaves/balances").
 		AssertOK().
 		AssertInertia("Leaves/Balances").
+		AssertProp("employee.id", employee.ID).
 		AssertProp("balances.0.id", balance.ID).
 		AssertProp("balances.0.leave_type", balance.LeaveType)
 }

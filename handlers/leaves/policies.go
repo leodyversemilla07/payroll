@@ -216,7 +216,7 @@ func UpdatePolicy(r *web.Request) *web.Response {
 		}
 
 		update.MaxCarryoverDays = &parsed
-	} else {
+	} else if update.CarryoverPolicy != nil && *update.CarryoverPolicy != models.CarryoverCapped {
 		update.ClearMaxCarryoverDays = true
 	}
 
